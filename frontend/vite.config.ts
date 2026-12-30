@@ -8,6 +8,9 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
     port: 5173,
+    // Allow the sandbox/preview domains (leading dot = any subdomain) so the
+    // dev server accepts requests forwarded from the live preview host.
+    allowedHosts: [".e2b.app", "localhost", "127.0.0.1"],
     proxy: {
       "/api": {
         target: process.env.VITE_API_TARGET || "http://localhost:8000",

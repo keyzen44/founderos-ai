@@ -26,25 +26,27 @@ Legend: `☑ complete` · `◐ partial` · `☐ not started`
 
 ## 1. Project foundation and professional UI
 
+Verified in a real headless Chromium run (52/52 browser checks) plus 23 unit tests and a production build.
+
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Landing page | ☐ | |
-| Navigation header / hero / features / overview | ☐ | |
-| Pricing/plan information (no invented prices) | ☐ | |
-| FAQ section / footer | ☐ | |
-| Login page UI | ☐ | |
-| Registration page UI | ☐ | |
-| Dashboard shell | ☐ | |
-| Collapsible sidebar | ☐ | |
-| Top navigation | ☐ | |
-| User profile menu | ☐ | |
-| Global search interface | ☐ | |
-| Notification interface | ☐ | |
-| Theme switcher (light/dark) | ☐ | |
-| Mobile navigation | ☐ | |
-| 17 sidebar modules routed | ☐ | |
-| Reusable UI kit | ☐ | |
-| Frontend build passes | ☐ | |
+| Landing page | ☑ | Hero, features, product overview, pricing, FAQ, footer |
+| Navigation header / hero / features / overview | ☑ | Mobile menu included |
+| Pricing/plan information (no invented prices) | ☑ | States prices are not published |
+| FAQ section / footer | ☑ | Native disclosure; footer links are real routes |
+| Login page UI | ◐ | Client validation only; authentication connected in Stage 2 |
+| Registration page UI | ◐ | Client validation only; account creation connected in Stage 2 |
+| Dashboard shell | ◐ | Live backend health check; business widgets in Stage 3 |
+| Collapsible sidebar | ☑ | Collapse state persists in the browser |
+| Top navigation | ☑ | |
+| User profile menu | ◐ | Guest identity only; real user identity in Stage 2 |
+| Global search interface | ◐ | Searches module names only (client-side); record search in Stage 7 |
+| Notification interface | ◐ | Empty-state bell; no unread count until Stage 9 |
+| Theme switcher (light/dark/system) | ☑ | Persists in browser; no flash on load |
+| Mobile navigation | ☑ | Drawer below 1024px; verified at 390px width |
+| 16 sidebar modules routed | ☑ | Brief lists 16 modules (not 17). Each has a page: 2 working, 14 honest placeholders with stage |
+| Reusable UI kit | ☑ | Button, input, select, textarea, modal, dropdown, popover, table, card, badge, tooltip, toast, spinner, empty/error states, alert, confirm dialog |
+| Frontend build passes | ☑ | `tsc --noEmit` + `vite build` |
 
 ## 2. Backend, database, auth and authorization
 
@@ -191,8 +193,11 @@ Legend: `☑ complete` · `◐ partial` · `☐ not started`
 
 ## Known issues
 
-- None yet — no application code has been written.
+- Sidebar labels "Research Assistant" and "Document Studio" truncate at the default desktop width.
+- Auth pages, profile menu and notification bell are UI only until Stage 2 / Stage 9.
+- No route guard yet: /app pages are reachable without signing in (Stage 2).
+- Visual checks were done with screenshots; no automated accessibility audit has been run yet.
 
 ## Blocked / waiting on
 
-- Nothing. Stage 1 can begin immediately.
+- Stage 2 (backend auth, roles, route guards). Awaiting user go-ahead.
