@@ -1,5 +1,9 @@
 import { useState } from "react";
 
+import { AccountSettings } from "../../components/settings/AccountSettings";
+import { TeamSettings } from "../../components/settings/TeamSettings";
+import { useAuth } from "../../lib/AuthContext";
+
 import { PageHeader } from "../../components/shared/PageHeader";
 import { ThemeSegmented } from "../../components/layout/ThemeSwitcher";
 import { Alert } from "../../components/ui/Alert";
@@ -16,6 +20,7 @@ const LABELS: Record<ThemePreference, string> = { light: "Light", dark: "Dark", 
 export default function SettingsPage() {
   const { preference, setPreference } = useTheme();
   const { notify } = useToast();
+  const { hasPermission } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const resetAppearance = () => {
@@ -32,21 +37,19 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Workspace" title="Settings" description="Preferences for this browser. Account, security and team settings arrive with sign-in." />
+      <PageHeader eyebrow="Workspace" title="Settings" description="Your account, team and appearance preferences." />
 
       <div className="flex flex-col gap-5">
         <Card title="Appearance" description="Choose how FounderOS AI looks on this device. The choice is saved in this browser.">
           <ThemeSegmented onChange={(value) => notify({ title: "Theme updated", message: `${LABELS[value]} theme applied.` })} />
         </Card>
 
-        <Card title="Account" description="Profile, password and active sessions.">
-          <Alert tone="info" title="Available after sign-in is built">
-            Profile editing, password change, password reset and session management are delivered in Stage 2 together with authentication.
-          </Alert>
-        </Card>
+        <AccountSettings />
+
+        {hasPermission("users:read") && <TeamSettings />}
 
         <Card title="Notifications" description="Email and in-app alert preferences.">
-          <Alert tone="info" title="Available in Stage 9">
+          <Alert tone="info" title="Coming in Stage 9">
             Notification preferences are stored per user once the notification engine exists.
           </Alert>
         </Card>

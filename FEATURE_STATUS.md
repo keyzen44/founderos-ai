@@ -34,12 +34,12 @@ Verified in a real headless Chromium run (52/52 browser checks) plus 23 unit tes
 | Navigation header / hero / features / overview | ☑ | Mobile menu included |
 | Pricing/plan information (no invented prices) | ☑ | States prices are not published |
 | FAQ section / footer | ☑ | Native disclosure; footer links are real routes |
-| Login page UI | ◐ | Client validation only; authentication connected in Stage 2 |
-| Registration page UI | ◐ | Client validation only; account creation connected in Stage 2 |
+| Login page UI | ☑ | Connected to `/auth/login`; lockout and generic errors shown; `next` redirect is same-origin only |
+| Registration page UI | ☑ | Connected to `/auth/register`; no role picker (first account is Founder, others Team member) |
 | Dashboard shell | ◐ | Live backend health check; business widgets in Stage 3 |
 | Collapsible sidebar | ☑ | Collapse state persists in the browser |
 | Top navigation | ☑ | |
-| User profile menu | ◐ | Guest identity only; real user identity in Stage 2 |
+| User profile menu | ☑ | Shows signed-in user, role and sign-out |
 | Global search interface | ◐ | Searches module names only (client-side); record search in Stage 7 |
 | Notification interface | ◐ | Empty-state bell; no unread count until Stage 9 |
 | Theme switcher (light/dark/system) | ☑ | Persists in browser; no flash on load |
@@ -55,16 +55,16 @@ Verified in a real headless Chromium run (52/52 browser checks) plus 23 unit tes
 | Database connection/config | ☐ | |
 | SQLAlchemy base models | ☐ | |
 | Alembic migrations | ☐ | |
-| Registration / login / logout | ☐ | |
-| Password hashing | ☐ | |
-| Secure sessions + expiration | ☐ | |
-| Password reset workflow | ☐ | |
-| Profile management | ☐ | |
-| Role-based authorization (3 roles) | ☐ | |
-| Permission checks on protected resources | ☐ | |
-| Rate limiting / secure cookies / audit logs | ☐ | |
-| Auth tests | ☐ | |
-| Auth UI connected to backend | ☐ | |
+| Registration / login / logout | ☑ | Server-side sessions; idle 720 min, absolute 168 h; 5 failures lock for 15 min; 10 attempts/min per IP |
+| Password hashing | ☑ | bcrypt; 12–72 byte policy; timing-safe for unknown emails |
+| Secure sessions + expiration | ☑ | Token stored as hash; HttpOnly, SameSite=Lax cookie; disabled accounts lose access at once |
+| Password reset workflow | ◐ | Single-use 30 min token; reset revokes all sessions. Email delivery not configured (`delivery: not_configured`); token shown only with `AUTH_EXPOSE_RESET_TOKEN=true` (dev) |
+| Profile management | ☑ | Name, password change (keeps current session), time zone (default Asia/Kolkata) |
+| Role-based authorization (3 roles) | ☑ | FOUNDER, EXECUTIVE_ASSISTANT, TEAM_MEMBER; permission catalogue in `app/core/permissions.py` |
+| Permission checks on protected resources | ◐ | Enforced on `/users` and role changes; later modules will use the same checks |
+| Rate limiting / secure cookies / audit logs | ◐ | Auth rate limit in-process (single instance only); CSRF double-submit on all unsafe methods; audit log for auth and role events, secrets stripped |
+| Auth tests | ☑ | 55 backend tests (auth, RBAC, users, security, migrations, config) plus frontend unit tests |
+| Auth UI connected to backend | ☑ | Login, register, forgot/reset password, route guard on `/app`, Settings account and team sections |
 
 ## 3. Dashboard, calendar, tasks
 
@@ -194,10 +194,12 @@ Verified in a real headless Chromium run (52/52 browser checks) plus 23 unit tes
 ## Known issues
 
 - Sidebar labels "Research Assistant" and "Document Studio" truncate at the default desktop width.
-- Auth pages, profile menu and notification bell are UI only until Stage 2 / Stage 9.
-- No route guard yet: /app pages are reachable without signing in (Stage 2).
+- Notification bell is UI only until Stage 9.
+- No email delivery yet, so password reset cannot reach users outside development.
+- No session list or sign-out-other-devices control in the UI (no endpoint yet).
+- Auth rate limiting is in-process; multi-instance deployments need a shared store (Stage 10).
 - Visual checks were done with screenshots; no automated accessibility audit has been run yet.
 
 ## Blocked / waiting on
 
-- Stage 2 (backend auth, roles, route guards). Awaiting user go-ahead.
+- Stage 3 (dashboard, calendar with Asia/Kolkata default and conflict detection, tasks). Awaiting user go-ahead.

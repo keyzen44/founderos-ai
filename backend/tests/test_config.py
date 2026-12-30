@@ -27,3 +27,16 @@ def test_production_requires_secret():
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None, app_env="production", secret_key="change-me")
+
+
+def test_reset_token_exposure_is_forbidden_in_production():
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            secret_key="a-long-random-production-secret-value",
+            auth_expose_reset_token=True,
+        )

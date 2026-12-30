@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
+import { authApi } from "../../api/auth";
 import { AuthCard } from "../../components/auth/AuthCard";
+import { GuestOnly } from "../../components/auth/RouteGuards";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
-import { Input, Select } from "../../components/ui/Field";
+import { Input } from "../../components/ui/Field";
+import { useAuth } from "../../lib/AuthContext";
+import { fieldErrorsFrom, type FieldErrors } from "../../lib/formErrors";
 import {
   PASSWORD_MIN_LENGTH,
   validateConfirmPassword,
@@ -13,41 +17,46 @@ import {
   validateRequired,
 } from "../../lib/validation";
 
-const ROLES = [
-  { value: "FOUNDER", label: "Founder" },
-  { value: "EXECUTIVE_ASSISTANT", label: "Executive assistant" },
-  { value: "TEAM_MEMBER", label: "Team member" },
-];
-
-interface RegisterErrors {
-  fullName?: string | null;
-  email?: string | null;
-  role?: string | null;
-  password?: string | null;
-  confirm?: string | null;
+export default function RegisterPage() {
+  return (
+    <GuestOnly>
+      <RegisterForm />
+    </GuestOnly>
+  );
 }
 
-export default function RegisterPage() {
-  const [form, setForm] = useState({ fullName: "", email: "", role: "", password: "", confirm: "" });
-  const [errors, setErrors] = useState<RegisterErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+function RegisterForm() {
+  const navigate = useNavigate();
+  const { refresh } = useAuth();
+  const [form, setForm] = useState({ fullName: "", email: "", password: "", confirm: "" });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [busy, setBusy] = useState(false);
 
   const update = (field: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next: RegisterErrors = {
-      fullName: validateRequired(form.fullName, "Full name"),
-      email: validateEmail(form.email),
-      role: form.role ? null : "Choose the role that describes you.",
-      password: validatePassword(form.password),
-      confirm: validateConfirmPassword(form.password, form.confirm),
+    const next: FieldErrors = {
+      fullName: validateRequired(form.fullName, "Full name") ?? "",
+      email: validateEmail(form.email) ?? "",
+      password: validatePassword(form.password) ?? "",
+      confirm: validateConfirmPassword(form.password, form.confirm) ?? "",
     };
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
-    // Registration endpoint arrives in Stage 2. Nothing is saved yet.
-    setSubmitted(true);
+
+    setBusy(true);
+    try {
+      await authApi.register({ email: form.email.trim(), full_name: form.fullName.trim(), password: form.password });
+      await refresh();
+      navigate("/app/dashboard", { replace: true });
+    } catch (err) {
+      setErrors(fieldErrorsFrom(err, { full_name: "fullName", email: "email", password: "password" }));
+      setForm((prev) => ({ ...prev, password: "", confirm: "" }));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -64,16 +73,8 @@ export default function RegisterPage() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-        <Input label="Full name" name="fullName" autoComplete="name" value={form.fullName} onChange={update("fullName")} error={errors.fullName} />
-        <Input label="Work email" name="email" type="email" autoComplete="email" value={form.email} onChange={update("email")} error={errors.email} />
-        <Select label="Your role" name="role" value={form.role} onChange={update("role")} error={errors.role}>
-          <option value="">Select a role</option>
-          {ROLES.map((r) => (
-            <option key={r.value} value={r.value}>
-              {r.label}
-            </option>
-          ))}
-        </Select>
+        <Input label="Full name" name="fullName" autoComplete="name" value={form.fullName} onChange={update("fullName")} error={errors.fullName || undefined} />
+        <Input label="Work email" name="email" type="email" autoComplete="email" value={form.email} onChange={update("email")} error={errors.email || undefined} />
         <Input
           label="Password"
           name="password"
@@ -81,18 +82,20 @@ export default function RegisterPage() {
           autoComplete="new-password"
           value={form.password}
           onChange={update("password")}
-          error={errors.password}
+          error={errors.password || undefined}
           hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         />
-        <Input label="Confirm password" name="confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={update("confirm")} error={errors.confirm} />
+        <Input label="Confirm password" name="confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={update("confirm")} error={errors.confirm || undefined} />
 
-        {submitted && (
-          <Alert tone="warning" title="Registration is not connected yet">
-            The form is valid, but account creation is delivered in Stage 2. No account has been created.
+        <Alert tone="info">The first account created becomes the Founder. Later sign-ups join as team members.</Alert>
+
+        {errors.form && (
+          <Alert tone="danger" title="Could not create account">
+            {errors.form}
           </Alert>
         )}
 
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" size="lg" className="w-full" loading={busy}>
           Create account
         </Button>
       </form>

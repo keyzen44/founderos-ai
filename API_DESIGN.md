@@ -80,6 +80,16 @@ invalid ones return 422.
 | GET | `/users` | `users:read` | List users |
 | PATCH | `/users/{id}/role` | `roles:manage` | Change role |
 
+### Implemented behaviour (Stage 2)
+
+- Errors use the standard envelope. Codes used by auth: `VALIDATION_ERROR` (422, with `details[].field`), `INVALID_CREDENTIALS` (401, generic message), `ACCOUNT_LOCKED` (423), `ACCOUNT_DISABLED` (403), `NOT_AUTHENTICATED` (401), `SESSION_EXPIRED` (401), `CSRF_FAILED` (403), `PERMISSION_DENIED` (403), `INVALID_RESET_TOKEN` (400), `INVALID_CURRENT_PASSWORD` (400), `SELF_ROLE_CHANGE` (400), `RATE_LIMITED` (429).
+- CSRF: call `GET /auth/csrf` first. Every unsafe method must send header `X-CSRF-Token` equal to the `founderos_csrf` cookie.
+- Sessions are server-side and stored as hashes. The cookie is HttpOnly. Idle timeout is 720 minutes and the absolute limit is 168 hours.
+- Lockout: 5 failed sign-ins lock the account for 15 minutes. Auth endpoints are limited to 10 requests per 60 seconds per client IP. `X-Forwarded-For` is ignored.
+- Registration: the first account becomes FOUNDER; later sign-ups become TEAM_MEMBER. The request cannot choose a role.
+- Password reset request always returns 202 with the same message. Its body includes `delivery` (`not_configured` until email exists). `reset_token` appears only when `AUTH_EXPOSE_RESET_TOKEN=true`.
+- Password reset confirmation revokes all sessions. A password change keeps the current session and ends the others.
+
 ## 3. Dashboard
 
 | Method | Path | Permission |

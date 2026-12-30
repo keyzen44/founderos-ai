@@ -28,8 +28,15 @@ describe("validatePassword", () => {
     expect(validatePassword("short")).toBe(`Use at least ${PASSWORD_MIN_LENGTH} characters.`);
   });
 
-  it("rejects excessively long passwords", () => {
-    expect(validatePassword("x".repeat(129))).not.toBeNull();
+  it("rejects passwords over 72 bytes, the bcrypt limit", () => {
+    expect(validatePassword("a".repeat(73))).not.toBeNull();
+    expect(validatePassword("a".repeat(72))).toBeNull();
+  });
+
+  it("counts multi-byte characters by their UTF-8 size", () => {
+    // 36 two-byte characters = 72 bytes (allowed); 37 = 74 bytes (rejected).
+    expect(validatePassword("é".repeat(36))).toBeNull();
+    expect(validatePassword("é".repeat(37))).not.toBeNull();
   });
 
   it("accepts a password within bounds", () => {

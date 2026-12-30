@@ -31,16 +31,27 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "sqlite:///./data/founderos.db"
 
-    # Security
+    # Security / sessions
     secret_key: str = Field(default="change-me-to-a-long-random-string")
     session_cookie_name: str = "founderos_session"
-    session_expire_minutes: int = 720
+    session_expire_minutes: int = 720  # idle timeout, refreshed on activity
+    session_absolute_hours: int = 168  # hard cap regardless of activity
     session_cookie_secure: bool = False
     session_cookie_httponly: bool = True
     session_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     bcrypt_rounds: int = 12
 
-    # Rate limiting
+    # Authentication policy
+    auth_max_failed_logins: int = 5
+    auth_lockout_minutes: int = 15
+    password_reset_minutes: int = 30
+    auth_rate_limit_attempts: int = 10
+    auth_rate_limit_window_seconds: int = 60
+    # Development/test only: returns the reset token in the API response because
+    # no email delivery is configured yet. Forbidden in production.
+    auth_expose_reset_token: bool = False
+
+    # Rate limiting (general)
     rate_limit_requests: int = 100
     rate_limit_window_seconds: int = 60
 
@@ -61,7 +72,7 @@ class Settings(BaseSettings):
     scheduler_enabled: bool = True
     scheduler_timezone: str = "Asia/Kolkata"
 
-    # Optional email
+    # Optional email (delivery not yet implemented; reserved for Stage 9)
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
@@ -75,6 +86,13 @@ class Settings(BaseSettings):
             raise ValueError(
                 "SECRET_KEY must be set to a strong random value in production"
             )
+        return v
+
+    @field_validator("auth_expose_reset_token")
+    @classmethod
+    def _no_reset_token_exposure_in_production(cls, v: bool, info) -> bool:
+        if v and info.data.get("app_env") == "production":
+            raise ValueError("AUTH_EXPOSE_RESET_TOKEN must be false in production")
         return v
 
     @property

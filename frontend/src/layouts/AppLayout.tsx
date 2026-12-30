@@ -15,7 +15,7 @@ function readCollapsed(): boolean {
   }
 }
 
-/** Authenticated-style application shell. Route guarding is added in Stage 2. */
+/** Application shell. Access is enforced by RequireAuth in App.tsx. */
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);

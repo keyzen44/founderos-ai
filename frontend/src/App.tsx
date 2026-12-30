@@ -1,11 +1,14 @@
 import type { ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
+import { RequireAuth } from "./components/auth/RouteGuards";
 import { ModulePlaceholder } from "./components/shared/ModulePlaceholder";
 import AppLayout from "./layouts/AppLayout";
 import PublicLayout from "./layouts/PublicLayout";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
+import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import DashboardPage from "./pages/app/DashboardPage";
 import SettingsPage from "./pages/app/SettingsPage";
 import LandingPage from "./pages/landing/LandingPage";
@@ -31,10 +34,19 @@ export default function App() {
         <Route index element={<LandingPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
-      <Route path="/app" element={<AppLayout />}>
+      <Route
+        path="/app"
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
         <Route index element={<Navigate to="/app/dashboard" replace />} />
         {NAV_ITEMS.map((item) => (
           <Route key={item.key} path={item.path.replace(/^\/app\//, "")} element={<ModuleRoute navKey={item.key} />} />

@@ -1,16 +1,19 @@
 /**
- * Minimal typed API client.
+ * Typed API client.
  *
- * All calls go through the Vite dev proxy (`/api`) so browser code never targets
- * localhost directly. credentials: "include" forwards the session cookie.
+ * - All calls go through the Vite dev proxy (`/api`), so the browser never targets
+ *   localhost directly and the session cookie is same-origin.
+ * - Unsafe methods send the CSRF token from `GET /auth/csrf` in `X-CSRF-Token`.
+ *   If the server reports a CSRF failure, the token is refreshed and the request
+ *   is retried once.
  */
 
 export class ApiError extends Error {
   code: string;
   status: number;
-  details: unknown[];
+  details: Array<{ field?: string; message?: string; [key: string]: unknown }>;
 
-  constructor(status: number, code: string, message: string, details: unknown[] = []) {
+  constructor(status: number, code: string, message: string, details: ApiError["details"] = []) {
     super(message);
     this.name = "ApiError";
     this.status = status;
@@ -19,47 +22,76 @@ export class ApiError extends Error {
   }
 }
 
-interface ErrorEnvelope {
-  error: { code: string; message: string; details?: unknown[] };
+type Body = Record<string, unknown> | unknown[] | undefined;
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+let csrfToken: string | null = null;
+
+function toApiError(status: number, parsed: unknown): ApiError {
+  const env = (parsed as { error?: { code?: string; message?: string; details?: ApiError["details"] } })?.error;
+  return new ApiError(
+    status,
+    env?.code ?? "HTTP_ERROR",
+    env?.message ?? `Request failed with status ${status}.`,
+    env?.details ?? [],
+  );
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/v1${path}`, {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
-    ...init,
-  });
+function parseText(text: string): unknown {
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
 
-  if (response.status === 204) {
-    return undefined as T;
+async function fetchCsrfToken(): Promise<string> {
+  const response = await fetch("/api/v1/auth/csrf", { credentials: "include" });
+  const parsed = parseText(await response.text());
+  if (!response.ok) throw toApiError(response.status, parsed);
+  csrfToken = (parsed as { data: { csrf_token: string } }).data.csrf_token;
+  return csrfToken;
+}
+
+async function request<T>(method: string, path: string, body?: Body, allowRetry = true): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (!SAFE_METHODS.has(method)) {
+    headers["X-CSRF-Token"] = csrfToken ?? (await fetchCsrfToken());
   }
 
-  const text = await response.text();
-  const body = text ? JSON.parse(text) : {};
-
-  if (!response.ok) {
-    const env = body as ErrorEnvelope;
-    throw new ApiError(
-      response.status,
-      env.error?.code ?? "HTTP_ERROR",
-      env.error?.message ?? `Request failed with status ${response.status}`,
-      env.error?.details ?? [],
-    );
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      credentials: "include",
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection and try again.");
   }
 
-  return body as T;
+  const parsed = parseText(await response.text());
+
+  if (response.status === 403 && !SAFE_METHODS.has(method) && allowRetry) {
+    if ((parsed as { error?: { code?: string } })?.error?.code === "CSRF_FAILED") {
+      csrfToken = null;
+      return request<T>(method, path, body, false);
+    }
+  }
+
+  if (!response.ok) throw toApiError(response.status, parsed);
+  return parsed as T;
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) }),
-  patch: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "PATCH", body: JSON.stringify(body ?? {}) }),
-  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+  get: <T>(path: string) => request<T>("GET", path),
+  post: <T>(path: string, body?: Body) => request<T>("POST", path, body ?? {}),
+  put: <T>(path: string, body?: Body) => request<T>("PUT", path, body ?? {}),
+  patch: <T>(path: string, body?: Body) => request<T>("PATCH", path, body ?? {}),
+  delete: <T>(path: string) => request<T>("DELETE", path),
 };
 
 export interface HealthResponse {

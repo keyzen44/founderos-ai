@@ -1,34 +1,55 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { authApi } from "../../api/auth";
 import { AuthCard } from "../../components/auth/AuthCard";
+import { GuestOnly } from "../../components/auth/RouteGuards";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Field";
+import { useAuth } from "../../lib/AuthContext";
+import { fieldErrorsFrom, type FieldErrors } from "../../lib/formErrors";
+import { safeNextPath } from "../../lib/redirect";
 import { validateEmail } from "../../lib/validation";
 
-interface LoginErrors {
-  email?: string | null;
-  password?: string | null;
+export default function LoginPage() {
+  return (
+    <GuestOnly>
+      <LoginForm />
+    </GuestOnly>
+  );
 }
 
-export default function LoginPage() {
+function LoginForm() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { refresh } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<LoginErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [busy, setBusy] = useState(false);
+  const sessionEnded = params.get("reason") === "expired";
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next: LoginErrors = {
-      email: validateEmail(email),
-      // Sign-in accepts any existing password; policy is enforced at registration.
-      password: password ? null : "Password is required.",
+    const next: FieldErrors = {
+      email: validateEmail(email) ?? "",
+      password: password ? "" : "Password is required.",
     };
     setErrors(next);
     if (next.email || next.password) return;
-    // No authentication endpoint exists until Stage 2. Do not pretend to sign in.
-    setSubmitted(true);
+
+    setBusy(true);
+    try {
+      await authApi.login(email.trim(), password);
+      await refresh();
+      navigate(safeNextPath(params.get("next")), { replace: true });
+    } catch (err) {
+      setErrors(fieldErrorsFrom(err, { email: "email", password: "password" }));
+      setPassword("");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -45,6 +66,11 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+        {sessionEnded && (
+          <Alert tone="info" title="You were signed out">
+            Your session expired. Sign in again to continue.
+          </Alert>
+        )}
         <Input
           label="Email"
           name="email"
@@ -52,7 +78,7 @@ export default function LoginPage() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
+          error={errors.email || undefined}
           placeholder="you@company.com"
         />
         <Input
@@ -62,21 +88,21 @@ export default function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
+          error={errors.password || undefined}
         />
         <div className="flex items-center justify-end">
-          <span className="text-xs text-slate-500 dark:text-slate-400" title="Password reset is delivered in Stage 2">
-            Password reset: Stage 2
-          </span>
+          <Link to="/forgot-password" className="text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-300">
+            Forgot password?
+          </Link>
         </div>
 
-        {submitted && (
-          <Alert tone="warning" title="Sign-in is not connected yet">
-            Your details are valid, but authentication is delivered in Stage 2 of the roadmap. No session has been created.
+        {errors.form && (
+          <Alert tone="danger" title="Sign-in failed">
+            {errors.form}
           </Alert>
         )}
 
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" size="lg" className="w-full" loading={busy}>
           Sign in
         </Button>
       </form>

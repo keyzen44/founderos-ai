@@ -1,9 +1,25 @@
 """SQLAlchemy ORM models.
 
 Import every model module here so Alembic autogenerate and ``Base.metadata``
-see the full schema. Domain models are added in Stage 2+.
+see the full schema.
 """
 
-from app.models.base import Base  # noqa: F401
+from app.models.audit_log import AuditLog
+from app.models.base import Base
+from app.models.password_reset import PasswordResetToken
+from app.models.rbac import Permission, Role, role_permissions
+from app.models.user import User
+from app.models.user_session import UserSession
+from app.models.user_settings import UserSettings
 
-__all__ = ["Base"]
+__all__ = [
+    "AuditLog",
+    "Base",
+    "PasswordResetToken",
+    "Permission",
+    "Role",
+    "User",
+    "UserSession",
+    "UserSettings",
+    "role_permissions",
+]

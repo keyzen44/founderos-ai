@@ -1,33 +1,45 @@
 """FastAPI application factory."""
 
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import OperationalError
 
-from app.api.v1 import health
+from app.api.v1 import auth, health, users
 from app.config import settings
-from app.core.errors import AppError, app_error_handler, http_error_handler
-from app.database import ensure_sqlite_dir
-from fastapi import HTTPException
+from app.core.errors import AppError, app_error_handler, http_error_handler, validation_error_handler
+from app.database import SessionLocal, ensure_sqlite_dir
+from app.dependencies import enforce_csrf
+from app.services.rbac.seed import seed_rbac
+
+logger = logging.getLogger("founderos")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup/shutdown hooks."""
     ensure_sqlite_dir()
-    # Stage 2+: run migrations check, start scheduler, warm AI provider status.
+    try:
+        with SessionLocal() as db:
+            seed_rbac(db)
+    except OperationalError:
+        logger.warning("Database schema is missing. Run `alembic upgrade head` and restart.")
+    # Stage 9+: start scheduler; shut it down here.
     yield
-    # Stage 9+: shut down the scheduler.
 
 
 def create_app() -> FastAPI:
     """Build and configure the FastAPI application."""
     app = FastAPI(
         title=settings.app_name,
-        version="0.1.0",
+        version="0.2.0",
         debug=settings.app_debug,
         lifespan=lifespan,
+        # CSRF applies to every state-changing request; safe methods pass through.
+        dependencies=[Depends(enforce_csrf)],
     )
 
     app.add_middleware(
@@ -35,13 +47,16 @@ def create_app() -> FastAPI:
         allow_origins=[settings.frontend_origin],
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"],
+        allow_headers=["*", "X-CSRF-Token"],
     )
 
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(HTTPException, http_error_handler)
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
 
     app.include_router(health.router, prefix="/api/v1")
+    app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(users.router, prefix="/api/v1")
 
     return app
 
