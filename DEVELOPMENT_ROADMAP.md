@@ -153,7 +153,8 @@ Status: in progress. Security, deployment and backup items started; end-to-end j
       Reviewed: bcrypt hashing, hashed opaque sessions, double-submit CSRF, permission checks, upload size limits.
       Fixed: production refuses debug mode and insecure cookies; API docs off in production; Docker context
       excludes .env, databases and virtualenvs; nginx security headers; dead scheduler settings removed.
-      Open: per-module authorisation sweep, dependency audit, CSP for the frontend, rate limit behind a proxy.
+      Checked: every API route refuses anonymous callers (test covers all routes, with a valid CSRF token).
+      Open: role-based sweep for team members on each route, dependency audit, CSP for the frontend, rate limit behind a proxy.
 - [ ] Performance review (requests, queries, large files, rendering, responsive).
 - [~] Dockerfile, Compose, env template, migrations, README, Windows install,
       local dev, self-hosted deployment, backup/recovery.
