@@ -80,8 +80,10 @@ def build_dashboard(db: Session, ctx: AuthContext, tz: str) -> dict[str, Any]:
     if blocked:
         attention.append({"kind": "blocked", "message": f"{len(blocked)} task(s) are blocked."})
 
-    # Approvals arrive with the approval centre (Stage 9). Say so rather than inventing a count.
-    data["pending_approvals"] = {"count": None, "reason": "The approval centre is delivered in Stage 9."}
+    # Pending approvals the user can see (approvers: all; others: their own requests).
+    from app.services.approvals import service as approvals
+
+    data["pending_approvals"] = {"count": len(approvals.list_for(db, ctx, "pending")), "reason": None}
     data["attention"] = attention
 
     # --- activity: recent changes to records this user can see ---

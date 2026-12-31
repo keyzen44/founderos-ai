@@ -20,7 +20,7 @@ def test_dashboard_reports_real_counts_and_sections():
     assert data["timezone"] == "Asia/Kolkata"
     assert data["counts"]["overdue_tasks"] == 2
     assert {t["title"] for t in data["overdue_tasks"]} == {"Late thing", "For Ravi"}
-    assert data["pending_approvals"]["count"] is None
+    assert data["pending_approvals"]["count"] == 0  # nothing submitted yet
     assert any(a["kind"] == "overdue" for a in data["attention"])
     assert data["activity"], "recent changes should appear"
 
