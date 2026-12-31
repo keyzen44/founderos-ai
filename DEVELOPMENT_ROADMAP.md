@@ -134,7 +134,8 @@ Status: in progress. Real-model check for Stage 8 was skipped at the user's requ
 - [~] In-app notifications: bell, unread count, history, mark read, priorities,
       preferences, deep links.
       Done: stored notifications per user (recipient-only), unread count, bell with live list, mark read / mark all read,
-      duplicate prevention by key, in-app links only. Not done: preferences, and nothing creates notifications yet.
+      duplicate prevention by key, in-app links only, per-user switches for each workflow kind (Settings).
+      Not done: email alerts (in-app only), sorting or filtering by priority.
 - [x] Approval center: five approval types, submit/approve/reject/comment,
       history, status tracking, audit fields, role enforcement.
       Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); no self-approval;

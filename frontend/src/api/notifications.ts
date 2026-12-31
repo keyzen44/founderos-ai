@@ -22,3 +22,15 @@ export const notificationsApi = {
   markRead: (id: number) => api.post<{ data: { notification: AppNotification } }>(`/notifications/${id}/read`).then((r) => r.data.notification),
   markAllRead: () => api.post<{ data: { marked: number } }>("/notifications/read-all").then((r) => r.data.marked),
 };
+
+export interface NotificationPreference {
+  kind: string;
+  label: string;
+  enabled: boolean;
+}
+
+export const notificationPreferencesApi = {
+  list: () => api.get<{ data: { items: NotificationPreference[] } }>("/notifications/preferences").then((r) => r.data.items),
+  update: (kinds: Record<string, boolean>) =>
+    api.put<{ data: { items: NotificationPreference[] } }>("/notifications/preferences", { kinds }).then((r) => r.data.items),
+};

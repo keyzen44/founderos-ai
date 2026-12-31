@@ -1,3 +1,4 @@
+import { NotificationPreferencesCard } from "../../components/settings/NotificationPreferencesCard";
 import { useState } from "react";
 
 import { AccountSettings } from "../../components/settings/AccountSettings";
@@ -7,7 +8,6 @@ import { useAuth } from "../../lib/AuthContext";
 
 import { PageHeader } from "../../components/shared/PageHeader";
 import { ThemeSegmented } from "../../components/layout/ThemeSwitcher";
-import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -51,11 +51,7 @@ export default function SettingsPage() {
 
         <AIStatusCard />
 
-        <Card title="Notifications" description="Email and in-app alert preferences.">
-          <Alert tone="info" title="Coming in Stage 9">
-            Notification preferences are stored per user once the notification engine exists.
-          </Alert>
-        </Card>
+        <NotificationPreferencesCard />
 
         <Card title="Reset appearance" description={`Current theme: ${LABELS[preference]}. Restores the default theme and sidebar layout in this browser.`}>
           <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
