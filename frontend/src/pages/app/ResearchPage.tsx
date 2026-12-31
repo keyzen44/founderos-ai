@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
+import { assistApi } from "../../api/ai";
 import { researchApi, type ResearchCatalogue, type ResearchReport, type ReportSummary, type SourceVerification } from "../../api/research";
 import { NewResearchDialog } from "../../components/research/NewResearchDialog";
 import { PageHeader } from "../../components/shared/PageHeader";
@@ -156,6 +157,9 @@ function ReportEditor({
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [summarising, setSummarising] = useState(false);
+  const [summaryNote, setSummaryNote] = useState<string | null>(null);
   const [src, setSrc] = useState({ title: "", url: "", publisher: "", published_on: "", notes: "" });
   const [srcError, setSrcError] = useState<string | null>(null);
 
@@ -244,12 +248,27 @@ function ReportEditor({
   const lastRun = report.runs[0];
   const live = report.live_research === "configured";
 
+  const summarise = async () => {
+    setSummarising(true);
+    setSummaryNote(null);
+    try {
+      const result = await assistApi.researchSummary(id);
+      if (result.status === "completed" && typeof result.data === "string") setSummary(result.data);
+      else setSummaryNote(result.status === "unavailable" ? result.reason : "The assistant did not return a summary.");
+    } catch (err) {
+      setSummaryNote(describeError(err));
+    } finally {
+      setSummarising(false);
+    }
+  };
+
   return (
     <Card
       title={report.title}
       description={`${report.category_label} · ${report.depth} depth · ${report.report_format} · ${report.verified_count} of ${report.sources.length} source${report.sources.length === 1 ? "" : "s"} checked`}
       actions={
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" onClick={() => void summarise()} loading={summarising}>Summarise with AI</Button>
           <a className={buttonClasses({ variant: "secondary", size: "sm" })} href={researchApi.exportUrl(id, "docx")} download>DOCX</a>
           <a className={buttonClasses({ variant: "secondary", size: "sm" })} href={researchApi.exportUrl(id, "pdf")} download>PDF</a>
           <Button size="sm" variant="danger" onClick={() => setDeleting(true)}>Delete</Button>
@@ -258,6 +277,13 @@ function ReportEditor({
     >
       <div className="flex flex-col gap-5">
         {error && <Alert tone="danger" title="Something went wrong">{error}</Alert>}
+        {summary && (
+          <Alert tone="info" title="AI summary (review before use)">
+            <span className="whitespace-pre-wrap">{summary}</span>
+            <span className="mt-2 block"><Button size="sm" variant="ghost" onClick={() => setSummary(null)}>Hide</Button></span>
+          </Alert>
+        )}
+        {summaryNote && <Alert tone="warning" title="No summary">{summaryNote}</Alert>}
 
         <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
           <div className="flex flex-wrap items-center justify-between gap-3">

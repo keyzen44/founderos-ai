@@ -97,28 +97,27 @@ passes. Domain modules (auth, calendar, tasks, AI, …) are not implemented yet.
 
 ## Stage 8 — Central AI assistant and AI infrastructure
 
-Status: in progress. Checked against the code on 2026-12-31. Items marked partial are not complete.
+Status: implementation complete except live research and the real-model test. Checked against the code on 2026-12-31.
 
 - [~] Provider architecture (Ollama primary, optional external), model settings.
-      Done: Ollama adapter with timeouts; "none" provider. Partial: external (OpenAI) has
-      no adapter and reports "not built yet"; model settings are environment variables only, with no in-app editing.
+      Done: Ollama adapter with timeouts; "none" provider; in-app model settings for the founder (provider, model name,
+      Ollama address, timeout), saved to the database and validated. Not done: external (OpenAI) adapter, which reports "not built yet".
 - [~] Prompt templates, structured outputs, tool argument validation.
       Done: structured JSON validation for every model answer; proposal payloads validated by schema.
       Partial: prompts are inline strings in each service, not a shared template system.
 - [~] Authorized data retrieval, summaries, generation, calendar/task/research/meeting assistance, founder briefings.
-      Done: permission-checked retrieval (tasks, meetings, stakeholder requests); meeting summary drafts;
-      email wording suggestions; founder briefing (facts plus optional summary).
-      Not done: calendar assistance, task assistance, research assistance (live research still reports unavailable).
-- [~] Confirmation for sensitive actions, action logging, unavailable-model and timeout handling, no unrestricted DB queries, no invented records.
-      Done: action log (no prompt text); unavailable and timeout reporting; no free-form queries; figure guard on
-      wording and briefing. Partial: confirm-before-action covers one action only (task.create).
-- [~] AI settings page with connection status and setup instructions.
-      Done: status card with setup steps in Settings. Partial: read-only; not a dedicated page.
+      Done: permission-checked retrieval; meeting summary drafts (reviewed before use); email wording suggestions;
+      founder briefing; task and calendar suggestions (proposals only); research report summary.
+      Not done: live research (still reports unavailable).
+- [x] Confirmation for sensitive actions, action logging, unavailable-model and timeout handling, no unrestricted DB queries, no invented records.
+      Done: two confirmable actions (task.create, calendar.create_event), 24-hour expiry; action log without prompt text;
+      unavailable and timeout reporting; no free-form queries; figure guard on wording, briefing and research summary.
+- [x] AI settings page with connection status and setup instructions.
+      Done: status card with setup steps and editable model settings in Settings.
 - [x] Application remains functional when Ollama is down.
-      Tested: REST endpoints work with the model unreachable; browser check of the dashboard and email editor.
+      Tested: REST endpoints work with the model unreachable; browser checks of the dashboard, email editor and settings.
 
-Still needed before Stage 8 is complete: a second confirmable action type (meeting action items or calendar changes),
-assistant help for calendar, tasks and research, in-app model settings, and a real-model test against a local Ollama.
+Still open: live research (needs a configured research source); the real-model test against a local Ollama (to be run by the user).
 
 
 ## Stage 9 — Automation engine, notifications and approvals

@@ -16,7 +16,7 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 /** Actions the assistant suggested. Nothing runs until the user presses Confirm. */
-export function SuggestedActionsCard() {
+export function SuggestedActionsCard({ reloadKey = 0 }: { reloadKey?: number }) {
   const { notify } = useToast();
   const [items, setItems] = useState<AIProposal[] | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export function SuggestedActionsCard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   // Nothing pending and nothing wrong: the card stays out of the way.
   if (items !== null && items.length === 0 && !error) return null;

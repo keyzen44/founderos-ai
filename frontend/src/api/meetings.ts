@@ -88,9 +88,10 @@ export const meetingsApi = {
   agendaDraft: (id: number) =>
     api.post<{ data: { draft: string } }>(`/meetings/${id}/agenda/draft`).then((r) => r.data.draft),
 
-  summaryStatus: (id: number) =>
+  /** Drafts a summary from the meeting text. Nothing is saved; the user reviews the draft first. */
+  extractSummary: (id: number) =>
     api
-      .post<{ data: { status: string; reason: string } }>(`/meetings/${id}/summary/extract`)
+      .post<{ data: SummaryExtraction }>(`/meetings/${id}/summary/extract`)
       .then((r) => r.data),
 
   addActionItem: (id: number, input: { title: string; owner_id?: number | null; due_at?: string | null; priority?: string }) =>
@@ -112,3 +113,7 @@ export const meetingsApi = {
   /** Same-origin URL so the browser sends the session cookie and downloads the file. */
   exportUrl: (id: number, format: ExportFormat) => `/api/v1/meetings/${id}/export?format=${format}`,
 };
+
+export type SummaryExtraction =
+  | { status: "completed"; data: { summary: string; decisions: string[]; action_items: { title: string; owner: string; due: string }[] } }
+  | { status: "unavailable"; reason: string; code?: string };

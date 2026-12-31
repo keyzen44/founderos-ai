@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { aiApi, type AIStatus } from "../../api/ai";
+import { AISettingsForm } from "./AISettingsForm";
 import { Alert } from "../ui/Alert";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
@@ -67,6 +68,10 @@ export function AIStatusCard() {
           </div>
         </div>
       )}
+      <div className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700">
+        <p className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-100">Model settings</p>
+        <AISettingsForm onSaved={() => setReloadKey((k) => k + 1)} />
+      </div>
     </Card>
   );
 }

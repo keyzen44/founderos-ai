@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError } from "../../api/client";
-import { meetingsApi, MEETING_STATUS_LABELS, type ActionItem, type ExportFormat, type Meeting, type MeetingStatus } from "../../api/meetings";
+import { meetingsApi, MEETING_STATUS_LABELS, type ActionItem, type ExportFormat, type Meeting, type MeetingStatus, type SummaryExtraction } from "../../api/meetings";
 import { tasksApi, type Assignable } from "../../api/tasks";
 import { describeError } from "../../lib/formErrors";
 import { Alert } from "../ui/Alert";
@@ -52,6 +52,8 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
   const [actionDue, setActionDue] = useState("");
   const [actionPriority, setActionPriority] = useState("medium");
   const [summaryNote, setSummaryNote] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Extract<SummaryExtraction, { status: "completed" }>["data"] | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -133,8 +135,18 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
 
   const askSummary = async () => {
     if (!current) return;
-    const result = await meetingsApi.summaryStatus(current.id);
-    setSummaryNote(result.reason);
+    setDrafting(true);
+    setDraft(null);
+    setSummaryNote(null);
+    try {
+      const result = await meetingsApi.extractSummary(current.id);
+      if (result.status === "completed") setDraft(result.data);
+      else setSummaryNote(result.reason);
+    } catch (err) {
+      setSummaryNote(describeError(err));
+    } finally {
+      setDrafting(false);
+    }
   };
 
   const addAction = async () => {
@@ -263,11 +275,37 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
                 onChange={(e) => void onUpload(e.target.files?.[0])}
                 className="text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium dark:text-slate-300 dark:file:bg-slate-800"
               />
-              <Textarea label="Summary" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={4} maxLength={20000} hint="Write the summary by hand. AI extraction arrives in Stage 8." />
+              <Textarea label="Summary" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} rows={4} maxLength={20000} hint="Write it by hand, or draft it with AI and review the draft before using it." />
               <div className="flex items-center gap-2">
-                <Button size="sm" variant="ghost" onClick={() => void askSummary()}>Extract summary with AI</Button>
+                <Button size="sm" variant="ghost" onClick={() => void askSummary()} loading={drafting}>Draft summary with AI</Button>
                 {summaryNote && <span className="text-xs text-slate-500">{summaryNote}</span>}
               </div>
+              {draft && (
+                <div aria-label="AI draft" className="flex flex-col gap-3 rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-900">
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">AI draft, not saved yet</p>
+                  <p className="whitespace-pre-wrap text-slate-800 dark:text-slate-100">{draft.summary || "No summary found in the text."}</p>
+                  {draft.decisions.length > 0 && (
+                    <div>
+                      <p className="font-medium text-slate-700 dark:text-slate-200">Decisions</p>
+                      <ul className="list-disc pl-5 text-slate-600 dark:text-slate-300">{draft.decisions.map((d) => <li key={d}>{d}</li>)}</ul>
+                    </div>
+                  )}
+                  {draft.action_items.length > 0 && (
+                    <div>
+                      <p className="font-medium text-slate-700 dark:text-slate-200">Possible action items (add them yourself below)</p>
+                      <ul className="list-disc pl-5 text-slate-600 dark:text-slate-300">
+                        {draft.action_items.map((a) => (
+                          <li key={a.title}>{a.title}{a.owner ? ` · ${a.owner}` : ""}{a.due ? ` · due ${a.due}` : ""}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => { setSummary(draft.summary); setDraft(null); }} disabled={!draft.summary}>Use as summary</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>Discard</Button>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 

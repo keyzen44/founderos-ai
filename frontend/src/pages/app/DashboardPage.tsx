@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { dashboardApi, type BriefingData, type DashboardData } from "../../api/dashboard";
 import { PRIORITY_LABELS, type Task } from "../../api/tasks";
 import { SuggestedActionsCard } from "../../components/ai/SuggestedActionsCard";
+import { AssistRequestsCard } from "../../components/ai/AssistRequestsCard";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { Alert } from "../../components/ui/Alert";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
@@ -48,6 +49,8 @@ export default function DashboardPage() {
 
   const firstName = user?.full_name.split(" ")[0] ?? "";
   const canCreateTask = hasPermission("tasks:manage");
+  const canCreateEvent = hasPermission("calendar:manage");
+  const [suggestionsKey, setSuggestionsKey] = useState(0);
   const canSchedule = hasPermission("calendar:manage");
 
   return (
@@ -118,7 +121,8 @@ export default function DashboardPage() {
               <Card title="Pending approvals" description="Items waiting for your decision.">
                 <p className="text-sm text-slate-500 dark:text-slate-400">{data.pending_approvals.reason ?? "Not available yet."}</p>
               </Card>
-              <SuggestedActionsCard />
+              <AssistRequestsCard onQueued={() => setSuggestionsKey((k) => k + 1)} canTasks={canCreateTask} canCalendar={canCreateEvent} />
+              <SuggestedActionsCard reloadKey={suggestionsKey} />
               <Card title="Briefing" description="Facts from your own records. The assistant may add a short summary.">
                 {!briefing ? (
                   <p className="text-sm text-slate-500 dark:text-slate-400">The briefing could not be loaded.</p>
