@@ -72,3 +72,18 @@ def test_extraction_is_bounded(fake_model):
     assert len(out["summary"]) == 1000
     assert len(out["decisions"]) == MAX_DECISIONS
     assert len(out["action_items"]) == MAX_ACTIONS
+
+
+def test_null_and_empty_fields_from_the_model_are_accepted(fake_model):
+    """Real models often return null for an unknown owner or date, or omit a list. That is not invalid output."""
+    from app.services.ai.meetings import validate_extraction
+
+    out = validate_extraction({
+        "summary": "Agreed to move the launch to March.",
+        "decisions": None,
+        "action_items": [{"title": "Send the revised plan", "owner": None, "due": None}, {"title": "Book room", "owner": "Priya"}],
+    })
+    assert out["summary"].startswith("Agreed")
+    assert out["decisions"] == []
+    assert out["action_items"][0] == {"title": "Send the revised plan", "owner": "", "due": ""}
+    assert out["action_items"][1]["owner"] == "Priya"

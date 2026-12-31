@@ -23,15 +23,20 @@ SYSTEM = (
 
 
 def _clean(value: Any, limit: int) -> str:
+    """Text from the model. Null means nothing was stated; numbers and similar are kept as text."""
+    if value is None:
+        return ""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = str(value)
     if not isinstance(value, str):
         raise ValueError("expected text")
     return value.strip()[:limit]
 
 
 def validate_extraction(raw: dict[str, Any]) -> dict[str, Any]:
-    summary = _clean(raw.get("summary", ""), 1000)
-    decisions_raw = raw.get("decisions", [])
-    actions_raw = raw.get("action_items", [])
+    summary = _clean(raw.get("summary"), 1000)
+    decisions_raw = raw.get("decisions") or []
+    actions_raw = raw.get("action_items") or []
     if not isinstance(decisions_raw, list) or not isinstance(actions_raw, list):
         raise ValueError("lists expected")
     decisions = [_clean(d, 300) for d in decisions_raw if isinstance(d, str) and d.strip()][:MAX_DECISIONS]
@@ -39,10 +44,10 @@ def validate_extraction(raw: dict[str, Any]) -> dict[str, Any]:
     for item in actions_raw[:MAX_ACTIONS]:
         if not isinstance(item, dict):
             continue
-        title = _clean(item.get("title", ""), 200)
+        title = _clean(item.get("title"), 200)
         if not title:
             continue
-        actions.append({"title": title, "owner": _clean(item.get("owner", ""), 100), "due": _clean(item.get("due", ""), 40)})
+        actions.append({"title": title, "owner": _clean(item.get("owner"), 100), "due": _clean(item.get("due"), 40)})
     return {"summary": summary, "decisions": decisions, "action_items": actions}
 
 
