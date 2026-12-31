@@ -295,7 +295,7 @@ export function EventDialog({ open, onClose, onChanged, canManage, userTimezone,
           </div>
 
           <Input label="Attendees" name="attendees" value={form.attendees} onChange={set("attendees")} disabled={readOnly} hint="Email addresses, separated by commas." />
-          <Input label="Reminders (minutes before)" name="reminders" value={form.reminders} onChange={set("reminders")} disabled={readOnly} hint="Saved with the event. Reminder delivery arrives with notifications in Stage 9." />
+          <Input label="Reminders (minutes before)" name="reminders" value={form.reminders} onChange={set("reminders")} disabled={readOnly} hint="Saved with the event. Event reminders are not sent yet; deadline reminders come from the Automations page." />
           <Textarea label="Notes" name="description" value={form.description} onChange={set("description")} disabled={readOnly} rows={3} />
 
           {showHistory && (

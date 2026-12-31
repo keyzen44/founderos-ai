@@ -122,15 +122,15 @@ Still open: live research (needs a configured research source); the real-model t
 
 ## Stage 9 — Automation engine, notifications and approvals
 
-Status: in progress. Real-model check for Stage 8 was skipped at the user's request. Approval centre and scheduled workflows done.
+Status: in progress. Approval centre, scheduled workflows and notification preferences done. Open: notification priorities, approval UI for seeded request 1 without a target.
 
 - [x] APScheduler workflows: daily briefing, deadline reminders, meeting follow-up,
       stakeholder follow-up, weekly report, meeting change alerts.
       Done: all six run on APScheduler (UTC), read real records only and create notifications with period keys.
-- [~] Enable/disable/configure triggers and preferences, execution history,
+- [x] Enable/disable/configure triggers and preferences, execution history,
       failure review, retry, duplicate prevention.
       Done: enable/disable, time of day, run now, run history with failure reasons, retry of failed runs,
-      overlap refusal, duplicate prevention. Not done: per-user workflow preferences.
+      overlap refusal, duplicate prevention, per-user switches for each workflow kind (Settings).
 - [~] In-app notifications: bell, unread count, history, mark read, priorities,
       preferences, deep links.
       Done: stored notifications per user (recipient-only), unread count, bell with live list, mark read / mark all read,
@@ -140,7 +140,8 @@ Status: in progress. Real-model check for Stage 8 was skipped at the user's requ
       history, status tracking, audit fields, role enforcement.
       Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); no self-approval;
       each request decided once; append-only history; audit log entries; requesters see only their own items.
-      Not done: linking an approval to the record it changes, and running the change when approved.
+      Done: approvals link to a meeting (meeting change) or document (release); approving applies the change
+      in the same transaction, or nothing changes. Other types stay record-only by design.
 
 ## Stage 10 — Integration, testing, security and deployment
 
