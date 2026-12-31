@@ -22,7 +22,7 @@ export class ApiError extends Error {
   }
 }
 
-type Body = Record<string, unknown> | unknown[] | undefined;
+type Body = Record<string, unknown> | unknown[] | FormData | undefined;
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 let csrfToken: string | null = null;
@@ -56,7 +56,9 @@ async function fetchCsrfToken(): Promise<string> {
 
 async function request<T>(method: string, path: string, body?: Body, allowRetry = true): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData (file uploads) sets its own multipart Content-Type; everything else is JSON.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (!SAFE_METHODS.has(method)) {
     headers["X-CSRF-Token"] = csrfToken ?? (await fetchCsrfToken());
   }
@@ -67,7 +69,7 @@ async function request<T>(method: string, path: string, body?: Body, allowRetry 
       method,
       credentials: "include",
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection and try again.");

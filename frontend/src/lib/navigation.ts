@@ -69,7 +69,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/meetings",
     icon: "meetings",
     stage: 4,
-    implemented: false,
+    implemented: true,
     summary: "Agendas, notes, transcripts and approved action items.",
     capabilities: [
       "Agenda generator",
@@ -159,7 +159,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/stakeholders",
     icon: "users",
     stage: 4,
-    implemented: false,
+    implemented: true,
     summary: "Contacts, requests, owners, deadlines and communication history.",
     capabilities: [
       "Contact records with categories and projects",

@@ -11,7 +11,9 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import CalendarPage from "./pages/app/CalendarPage";
 import DashboardPage from "./pages/app/DashboardPage";
+import MeetingsPage from "./pages/app/MeetingsPage";
 import SettingsPage from "./pages/app/SettingsPage";
+import StakeholdersPage from "./pages/app/StakeholdersPage";
 import TasksPage from "./pages/app/TasksPage";
 import LandingPage from "./pages/landing/LandingPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -21,7 +23,9 @@ import { NAV_ITEMS, getNavItem, type NavKey } from "./lib/navigation";
 const IMPLEMENTED_PAGES: Partial<Record<NavKey, ComponentType>> = {
   dashboard: DashboardPage,
   calendar: CalendarPage,
+  meetings: MeetingsPage,
   tasks: TasksPage,
+  stakeholders: StakeholdersPage,
   settings: SettingsPage,
 };
 

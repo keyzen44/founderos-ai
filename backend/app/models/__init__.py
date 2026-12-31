@@ -7,8 +7,10 @@ see the full schema.
 from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.calendar import CalendarEvent, CalendarEventChange
+from app.models.meetings import Meeting, MeetingActionItem, meeting_stakeholders
 from app.models.password_reset import PasswordResetToken
 from app.models.rbac import Permission, Role, role_permissions
+from app.models.stakeholders import Project, Stakeholder, StakeholderCommunication, StakeholderNote, StakeholderRequest
 from app.models.task import Task, TaskComment, TaskHistory, TaskSubtask
 from app.models.user import User
 from app.models.user_session import UserSession
@@ -19,7 +21,14 @@ __all__ = [
     "Base",
     "CalendarEvent",
     "CalendarEventChange",
+    "Meeting",
+    "MeetingActionItem",
     "PasswordResetToken",
+    "Project",
+    "Stakeholder",
+    "StakeholderCommunication",
+    "StakeholderNote",
+    "StakeholderRequest",
     "Permission",
     "Role",
     "Task",
@@ -29,5 +38,6 @@ __all__ = [
     "User",
     "UserSession",
     "UserSettings",
+    "meeting_stakeholders",
     "role_permissions",
 ]
