@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { approvalsApi, type Approval, type ApprovalEvent, type ApprovalStatus } from "../../api/approvals";
+import { documentsApi, type DocumentSummary } from "../../api/documents";
+import { meetingsApi, type Meeting } from "../../api/meetings";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { Alert } from "../../components/ui/Alert";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
@@ -227,25 +229,53 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
   const [type, setType] = useState("communication");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [meetings, setMeetings] = useState<Meeting[] | null>(null);
+  const [documents, setDocuments] = useState<DocumentSummary[] | null>(null);
+  const [meetingId, setMeetingId] = useState("");
+  const [documentId, setDocumentId] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newStart, setNewStart] = useState("");
+  const [newLocation, setNewLocation] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     approvalsApi.types().then(setTypes).catch(() => setErrors({ form: "Could not load approval types." }));
+    meetingsApi.list({}).then((r) => setMeetings(r.items.filter((m) => m.status !== "cancelled"))).catch(() => setMeetings([]));
+    documentsApi.list({}).then(setDocuments).catch(() => setDocuments([]));
   }, []);
+
+  const needsMeeting = type === "meeting_change";
+  const needsDocument = type === "document";
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setErrors({});
+    const input: Parameters<typeof approvalsApi.submit>[0] = { approval_type: type, title: title.trim(), summary: summary.trim() };
+    if (needsMeeting) {
+      if (!meetingId) return setErrors({ target: "Choose the meeting this change is for." });
+      const changes: Record<string, string> = {};
+      if (newTitle.trim()) changes.title = newTitle.trim();
+      if (newStart) changes.starts_at = newStart;
+      if (newLocation.trim()) changes.location = newLocation.trim();
+      if (Object.keys(changes).length === 0) return setErrors({ changes: "Enter at least one change: a new title, time or location." });
+      Object.assign(input, { target_type: "meeting", target_id: Number(meetingId), changes });
+    }
+    if (needsDocument) {
+      if (!documentId) return setErrors({ target: "Choose the document to release." });
+      Object.assign(input, { target_type: "document", target_id: Number(documentId) });
+    }
     setSaving(true);
     try {
-      onCreated(await approvalsApi.submit({ approval_type: type, title: title.trim(), summary: summary.trim() }));
+      onCreated(await approvalsApi.submit(input));
     } catch (err) {
-      setErrors(fieldErrorsFrom(err, { title: "title", approval_type: "type", summary: "summary" }));
+      setErrors(fieldErrorsFrom(err, { title: "title", approval_type: "type", summary: "summary", target_id: "target", target_type: "target", changes: "changes", starts_at: "changes" }));
     } finally {
       setSaving(false);
     }
   };
+
+  const targetReady = needsMeeting ? meetingId !== "" && (newTitle.trim() !== "" || newStart !== "" || newLocation.trim() !== "") : needsDocument ? documentId !== "" : true;
 
   return (
     <Modal
@@ -256,7 +286,7 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="new-approval-form" loading={saving} disabled={!title.trim()}>Send request</Button>
+          <Button type="submit" form="new-approval-form" loading={saving} disabled={!title.trim() || !targetReady}>Send request</Button>
         </>
       }
     >
@@ -267,6 +297,27 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
         </Select>
         <Input label="Title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={200} />
         <Textarea label="Details" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} error={errors.summary} rows={4} maxLength={4000} />
+
+        {needsMeeting && (
+          <fieldset className="flex flex-col gap-3 rounded-md border border-slate-200 p-3 dark:border-slate-700">
+            <legend className="px-1 text-sm font-medium text-slate-800 dark:text-slate-100">Meeting change</legend>
+            <Select label="Meeting" name="target_meeting" value={meetingId} onChange={(e) => setMeetingId(e.target.value)} error={errors.target}>
+              <option value="">{meetings === null ? "Loading meetings…" : "Choose a meeting"}</option>
+              {(meetings ?? []).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+            </Select>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Fill in only what should change. Approving applies these values to the meeting.</p>
+            <Input label="New title" name="new_title" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} maxLength={200} />
+            <Input label="New start" name="new_start" type="datetime-local" value={newStart} onChange={(e) => setNewStart(e.target.value)} error={errors.changes} />
+            <Input label="New location" name="new_location" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} maxLength={200} />
+          </fieldset>
+        )}
+
+        {needsDocument && (
+          <Select label="Document to release" name="target_document" value={documentId} onChange={(e) => setDocumentId(e.target.value)} error={errors.target}>
+            <option value="">{documents === null ? "Loading documents…" : "Choose a document"}</option>
+            {(documents ?? []).map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
+          </Select>
+        )}
       </form>
     </Modal>
   );

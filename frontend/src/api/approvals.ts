@@ -31,7 +31,14 @@ export const approvalsApi = {
       .get<{ data: { items: Approval[] } }>(`/approvals${status ? `?status=${status}` : ""}`)
       .then((r) => r.data.items),
   get: (id: number) => api.get<{ data: { approval: Approval } }>(`/approvals/${id}`).then((r) => r.data.approval),
-  submit: (input: { approval_type: string; title: string; summary: string }) =>
+  submit: (input: {
+    approval_type: string;
+    title: string;
+    summary: string;
+    target_type?: "meeting" | "document";
+    target_id?: number;
+    changes?: Record<string, string>;
+  }) =>
     api.post<{ data: { approval: Approval } }>("/approvals", input).then((r) => r.data.approval),
   decide: (id: number, decision: "approved" | "rejected", comment: string) =>
     api
