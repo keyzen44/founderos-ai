@@ -42,7 +42,7 @@ export interface EmailDraft {
   versions: EmailVersion[];
   send_status: "not_sent_by_app";
   send_note: string;
-  ai_actions: { key: string; label: string; status: "unavailable"; reason: string }[];
+  ai_actions: { key: string; label: string; status: "available"; reason: string }[];
 }
 
 export type EmailDraftInput = {
@@ -75,5 +75,7 @@ export const emailsApi = {
   subjectOptions: (id: number) => api.post<{ data: { options: string[] } }>(`/emails/${id}/subject-options`).then((r) => r.data.options),
 
   aiAction: (id: number, action: string) =>
-    api.post<{ data: { status: string; reason: string } }>(`/emails/${id}/ai/${action}`).then((r) => r.data),
+    api
+      .post<{ data: { status: "completed" | "unavailable"; reason?: string; code?: string; data?: { action: string; suggestion: string; note: string } } }>(`/emails/${id}/ai/${action}`)
+      .then((r) => r.data),
 };

@@ -156,6 +156,7 @@ function DraftEditor({
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<string[] | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<{ label: string; text: string; note: string } | null>(null);
   const [tick, setTick] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -185,10 +186,16 @@ function DraftEditor({
     }
   }
 
-  async function runAi(action: string) {
+  async function runAi(action: string, label: string) {
+    setAiNote(null);
+    setSuggestion(null);
     try {
       const res = await emailsApi.aiAction(draft.id, action);
-      setAiNote(res.reason);
+      if (res.status === "completed" && res.data) {
+        setSuggestion({ label, text: res.data.suggestion, note: res.data.note });
+      } else {
+        setAiNote(res.reason ?? "The assistant could not make a suggestion.");
+      }
     } catch (err) {
       setError(describeError(err));
     }
@@ -260,13 +267,24 @@ function DraftEditor({
           <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">Wording tools</p>
           <div className="flex flex-wrap gap-2">
             {draft.ai_actions.map((a) => (
-              <Button key={a.key} variant="secondary" size="sm" onClick={() => runAi(a.key)}>
+              <Button key={a.key} variant="secondary" size="sm" onClick={() => runAi(a.key, a.label)}>
                 {a.label}
               </Button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">These need the AI assistant, which arrives in Stage 8.</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Suggestions only. Nothing is saved or sent until you save the draft.</p>
           {aiNote && <p role="status" className="mt-2 text-xs text-slate-600 dark:text-slate-300">{aiNote}</p>}
+          {suggestion && (
+            <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 dark:border-indigo-500/40 dark:bg-indigo-500/10" aria-label="Suggestion">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{suggestion.label} suggestion</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800 dark:text-slate-100">{suggestion.text}</p>
+              <p className="mt-2 text-xs text-slate-500">{suggestion.note}</p>
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" disabled={isConfirmed} onClick={() => { setBody(suggestion.text); setSuggestion(null); }}>Use in draft</Button>
+                <Button size="sm" variant="ghost" onClick={() => setSuggestion(null)}>Dismiss</Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {!isConfirmed && canConfirm && (
