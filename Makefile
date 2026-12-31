@@ -1,6 +1,6 @@
 # FounderOS AI — common local commands
 
-.PHONY: help setup backend frontend test lint migrate upgrade db-reset docker-up docker-down clean
+.PHONY: help setup backend frontend test lint migrate upgrade backup docker-up docker-down clean
 
 help:
 	@echo "FounderOS AI commands:"
@@ -9,6 +9,7 @@ help:
 	@echo "  make frontend    Run the Vite dev server"
 	@echo "  make test        Run backend tests"
 	@echo "  make lint        Type-check the frontend"
+	@echo "  make backup      Copy the SQLite database to backups/ (verified)"
 	@echo "  make migrate     Create a new Alembic migration (usage: make migrate m='message')"
 	@echo "  make upgrade     Apply all migrations"
 	@echo "  make docker-up   Start backend + frontend with Docker Compose"
@@ -29,7 +30,10 @@ test:
 	cd backend && . .venv/bin/activate && pytest -q
 
 lint:
-	cd frontend && npm run build
+	cd frontend && npm run lint
+
+backup:
+	python3 scripts/backup_db.py
 
 migrate:
 	cd backend && . .venv/bin/activate && alembic revision --autogenerate -m "$(m)"

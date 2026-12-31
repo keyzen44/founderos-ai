@@ -38,6 +38,7 @@ secrets/
 backend/data/
 backend/uploads/
 backend/exports/
+backups/
 *.xlsx
 *.docx
 *.pptx

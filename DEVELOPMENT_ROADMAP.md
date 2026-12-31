@@ -145,13 +145,23 @@ Status: done. All four parts are complete. Seeded approval 1 is recorded as appr
 
 ## Stage 10 — Integration, testing, security and deployment
 
+Status: in progress. Security, deployment and backup items started; end-to-end journeys and performance not started.
+
 - [ ] End-to-end functional testing of all 20 core journeys plus edge cases.
-- [ ] Security review and remediation (hashing, sessions, RBAC, validation,
+- [~] Security review and remediation (hashing, sessions, RBAC, validation,
       uploads, limits, env, audit, exposure, DB access).
+      Reviewed: bcrypt hashing, hashed opaque sessions, double-submit CSRF, permission checks, upload size limits.
+      Fixed: production refuses debug mode and insecure cookies; API docs off in production; Docker context
+      excludes .env, databases and virtualenvs; nginx security headers; dead scheduler settings removed.
+      Open: per-module authorisation sweep, dependency audit, CSP for the frontend, rate limit behind a proxy.
 - [ ] Performance review (requests, queries, large files, rendering, responsive).
-- [ ] Dockerfile, Compose, env template, migrations, README, Windows install,
+- [~] Dockerfile, Compose, env template, migrations, README, Windows install,
       local dev, self-hosted deployment, backup/recovery.
-- [ ] Clean-environment startup verification.
+      Done: README production checklist, backup script (`make backup`, verified) and restore steps, Windows steps.
+      Not verified: Docker images and nginx config (no Docker here), Windows install.
+- [~] Clean-environment startup verification.
+      Done on Linux: fresh clone, pinned requirements, migrations to head, `alembic check` clean, server starts with the
+      env template and health returns ok. Not done: frontend clean install and Compose.
 
 ## Final — Independent product review
 
