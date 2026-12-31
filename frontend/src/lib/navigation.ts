@@ -99,7 +99,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/excel",
     icon: "table",
     stage: 6,
-    implemented: false,
+    implemented: true,
     summary: "Import spreadsheets, track progress and export versioned files.",
     capabilities: [
       "Excel and CSV import with preview",
@@ -114,7 +114,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/research",
     icon: "book",
     stage: 6,
-    implemented: false,
+    implemented: true,
     summary: "Source-backed research reports with clear fact/recommendation separation.",
     capabilities: [
       "Company, competitor and market research",

@@ -9,6 +9,8 @@ from app.models.base import Base
 from app.models.calendar import CalendarEvent, CalendarEventChange
 from app.models.communications import EmailDraft, EmailDraftVersion
 from app.models.documents import Document, DocumentVersion
+from app.models.research import ResearchReport, ResearchRun, ResearchSource
+from app.models.trackers import Tracker, TrackerColumn, TrackerRow
 from app.models.meetings import Meeting, MeetingActionItem, meeting_stakeholders
 from app.models.password_reset import PasswordResetToken
 from app.models.rbac import Permission, Role, role_permissions
@@ -40,7 +42,13 @@ __all__ = [
     "Task",
     "TaskComment",
     "TaskHistory",
+    "ResearchReport",
+    "ResearchRun",
+    "ResearchSource",
     "TaskSubtask",
+    "Tracker",
+    "TrackerColumn",
+    "TrackerRow",
     "User",
     "UserSession",
     "UserSettings",

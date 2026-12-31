@@ -29,3 +29,17 @@ DOCUMENT_TYPES = (
     "policy", "statement_of_work", "report", "one_pager",
 )
 DOCUMENT_VISIBILITY = ("private", "team")
+
+# --- Stage 6: trackers and research -----------------------------------------
+TRACKER_TEMPLATES = (
+    "investor_pipeline", "hiring", "budget", "inventory",
+    "customer_list", "project_milestones", "expense_log", "content_calendar",
+)
+COLUMN_TYPES = ("text", "number", "date", "select", "checkbox")
+RESEARCH_CATEGORIES = (
+    "market", "competitor", "customer", "regulatory", "technology", "funding", "general",
+)
+RESEARCH_DEPTHS = ("quick", "standard", "deep")
+RESEARCH_FORMATS = ("brief", "report", "table")
+SOURCE_VERIFICATION = ("unverified", "link_opened", "checked", "not_found")
+RESEARCH_RUN_STATUSES = ("unavailable", "completed", "failed")

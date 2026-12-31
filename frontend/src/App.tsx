@@ -5,6 +5,7 @@ import { RequireAuth } from "./components/auth/RouteGuards";
 import { ModulePlaceholder } from "./components/shared/ModulePlaceholder";
 import AppLayout from "./layouts/AppLayout";
 import PublicLayout from "./layouts/PublicLayout";
+import ResearchPage from "./pages/app/ResearchPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
@@ -12,6 +13,7 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import CalendarPage from "./pages/app/CalendarPage";
 import DashboardPage from "./pages/app/DashboardPage";
 import DocumentsPage from "./pages/app/DocumentsPage";
+import ExcelPage from "./pages/app/ExcelPage";
 import EmailPage from "./pages/app/EmailPage";
 import MeetingsPage from "./pages/app/MeetingsPage";
 import SettingsPage from "./pages/app/SettingsPage";
@@ -30,6 +32,8 @@ const IMPLEMENTED_PAGES: Partial<Record<NavKey, ComponentType>> = {
   stakeholders: StakeholdersPage,
   email: EmailPage,
   documents: DocumentsPage,
+  excel: ExcelPage,
+  research: ResearchPage,
   settings: SettingsPage,
 };
 
