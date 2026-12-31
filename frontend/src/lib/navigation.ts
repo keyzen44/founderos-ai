@@ -84,7 +84,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/email",
     icon: "mail",
     stage: 5,
-    implemented: false,
+    implemented: true,
     summary: "Professional email drafts in six tones, with saved templates.",
     capabilities: [
       "Drafts in six tones",
@@ -129,7 +129,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/documents",
     icon: "document",
     stage: 5,
-    implemented: false,
+    implemented: true,
     summary: "Editable business documents with templates, versions and DOCX/PDF export.",
     capabilities: [
       "AI drafting and rewriting",

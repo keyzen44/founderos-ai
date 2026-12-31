@@ -11,6 +11,8 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import CalendarPage from "./pages/app/CalendarPage";
 import DashboardPage from "./pages/app/DashboardPage";
+import DocumentsPage from "./pages/app/DocumentsPage";
+import EmailPage from "./pages/app/EmailPage";
 import MeetingsPage from "./pages/app/MeetingsPage";
 import SettingsPage from "./pages/app/SettingsPage";
 import StakeholdersPage from "./pages/app/StakeholdersPage";
@@ -26,6 +28,8 @@ const IMPLEMENTED_PAGES: Partial<Record<NavKey, ComponentType>> = {
   meetings: MeetingsPage,
   tasks: TasksPage,
   stakeholders: StakeholdersPage,
+  email: EmailPage,
+  documents: DocumentsPage,
   settings: SettingsPage,
 };
 

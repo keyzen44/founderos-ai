@@ -16,3 +16,16 @@ REQUEST_DIRECTIONS = ("incoming", "outgoing")
 REQUEST_STATUSES = ("open", "awaiting_response", "responded", "closed")
 REQUEST_CLOSED = ("responded", "closed")
 PROJECT_STATUSES = ("active", "paused", "closed")
+
+# --- Stage 5: email and documents -------------------------------------------
+EMAIL_KINDS = (
+    "follow_up", "reminder", "invitation", "rescheduling", "escalation",
+    "introduction", "thank_you", "decline", "status_update",
+)
+EMAIL_TONES = ("formal", "friendly", "concise", "warm", "direct", "persuasive")
+EMAIL_STATUSES = ("draft", "confirmed")
+DOCUMENT_TYPES = (
+    "memo", "letter", "proposal", "board_update", "meeting_minutes",
+    "policy", "statement_of_work", "report", "one_pager",
+)
+DOCUMENT_VISIBILITY = ("private", "team")
