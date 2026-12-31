@@ -36,11 +36,13 @@ def test_team_member_dashboard_only_counts_their_own_tasks():
     assert all(a["title"] != "Founder private" for a in data["activity"])
 
 
-def test_briefing_is_honestly_unavailable_until_the_assistant_exists():
+def test_briefing_shows_facts_even_when_the_model_is_down():
     founder, _, _ = _setup()
     data = get(founder, "/dashboard/briefing").json()["data"]
-    assert data["status"] == "unavailable"
-    assert data["reason"] == "briefing_unavailable"
+    assert data["status"] == "facts_only"
+    assert data["narrative"] is None
+    assert any("open task" in f for f in data["facts"])
+    assert "not reachable" in data["reason"]
 
 
 def test_dashboard_requires_sign_in():

@@ -32,5 +32,12 @@ export interface DashboardData {
 export const dashboardApi = {
   get: () => api.get<{ data: DashboardData }>("/dashboard").then((r) => r.data),
   briefing: () =>
-    api.get<{ data: { status: string; reason: string; message: string } }>("/dashboard/briefing").then((r) => r.data),
+    api.get<{ data: BriefingData }>("/dashboard/briefing").then((r) => r.data),
 };
+
+export interface BriefingData {
+  status: "completed" | "facts_only";
+  facts: string[];
+  narrative: string | null;
+  reason: string;
+}

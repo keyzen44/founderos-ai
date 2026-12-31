@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { dashboardApi, type DashboardData } from "../../api/dashboard";
+import { dashboardApi, type BriefingData, type DashboardData } from "../../api/dashboard";
 import { PRIORITY_LABELS, type Task } from "../../api/tasks";
 import { SuggestedActionsCard } from "../../components/ai/SuggestedActionsCard";
 import { PageHeader } from "../../components/shared/PageHeader";
@@ -28,7 +28,7 @@ export default function DashboardPage() {
   const { user, hasPermission } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [briefing, setBriefing] = useState<string | null>(null);
+  const [briefing, setBriefing] = useState<BriefingData | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -38,7 +38,7 @@ export default function DashboardPage() {
       .catch((err) => setError(describeError(err)));
     dashboardApi
       .briefing()
-      .then((b) => setBriefing(b.message || null))
+      .then((b) => setBriefing(b))
       .catch(() => setBriefing(null));
   }, []);
 
@@ -119,8 +119,20 @@ export default function DashboardPage() {
                 <p className="text-sm text-slate-500 dark:text-slate-400">{data.pending_approvals.reason ?? "Not available yet."}</p>
               </Card>
               <SuggestedActionsCard />
-              <Card title="AI briefing" description="A summary of your day, written by the assistant.">
-                <p className="text-sm text-slate-500 dark:text-slate-400">{briefing ?? "The AI briefing is not available yet."}</p>
+              <Card title="Briefing" description="Facts from your own records. The assistant may add a short summary.">
+                {!briefing ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">The briefing could not be loaded.</p>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {briefing.narrative && <p className="text-sm text-slate-800 dark:text-slate-100">{briefing.narrative}</p>}
+                    <ul className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
+                      {briefing.facts.map((f) => <li key={f}>{f}</li>)}
+                    </ul>
+                    {briefing.status === "facts_only" && briefing.reason && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Summary unavailable: {briefing.reason}</p>
+                    )}
+                  </div>
+                )}
               </Card>
             </div>
           </div>

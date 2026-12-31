@@ -122,8 +122,3 @@ def build_dashboard(db: Session, ctx: AuthContext, tz: str) -> dict[str, Any]:
 def _event_title(db: Session, event_id: int) -> str:
     event = db.get(CalendarEvent, event_id)
     return event.title if event else "Event"
-
-
-def briefing_status() -> dict[str, Any]:
-    """The AI briefing needs the assistant (Stage 8). Report that explicitly."""
-    return {"status": "unavailable", "reason": "briefing_unavailable", "message": "The AI briefing is delivered in Stage 8."}
