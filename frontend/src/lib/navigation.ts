@@ -55,7 +55,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/calendar",
     icon: "calendar",
     stage: 3,
-    implemented: false,
+    implemented: true,
     summary: "Daily, weekly and monthly schedule with conflict detection.",
     capabilities: [
       "Daily, weekly and monthly views",
@@ -174,7 +174,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/tasks",
     icon: "tasks",
     stage: 3,
-    implemented: false,
+    implemented: true,
     summary: "Owners, deadlines, subtasks, comments and My / Team / Overdue views.",
     capabilities: [
       "Owners, priorities and deadlines",

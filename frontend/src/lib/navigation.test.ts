@@ -32,9 +32,9 @@ describe("navigation config", () => {
     }
   });
 
-  it("marks only the dashboard as implemented in Stage 1 besides settings", () => {
+  it("marks the Stage 1-3 modules as implemented", () => {
     const implemented = NAV_ITEMS.filter((i) => i.implemented).map((i) => i.key);
-    expect(implemented.sort()).toEqual(["dashboard", "settings"]);
+    expect(implemented.sort()).toEqual(["calendar", "dashboard", "settings", "tasks"]);
   });
 });
 

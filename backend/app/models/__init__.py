@@ -6,8 +6,10 @@ see the full schema.
 
 from app.models.audit_log import AuditLog
 from app.models.base import Base
+from app.models.calendar import CalendarEvent, CalendarEventChange
 from app.models.password_reset import PasswordResetToken
 from app.models.rbac import Permission, Role, role_permissions
+from app.models.task import Task, TaskComment, TaskHistory, TaskSubtask
 from app.models.user import User
 from app.models.user_session import UserSession
 from app.models.user_settings import UserSettings
@@ -15,9 +17,15 @@ from app.models.user_settings import UserSettings
 __all__ = [
     "AuditLog",
     "Base",
+    "CalendarEvent",
+    "CalendarEventChange",
     "PasswordResetToken",
     "Permission",
     "Role",
+    "Task",
+    "TaskComment",
+    "TaskHistory",
+    "TaskSubtask",
     "User",
     "UserSession",
     "UserSettings",

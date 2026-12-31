@@ -10,7 +10,7 @@ from app.dependencies import AuthContext, get_auth_context, require_permission
 from app.schemas.auth import UserOut
 from app.schemas.users import ChangePasswordIn, ProfileUpdateIn, RoleChangeIn, SettingsIn, SettingsOut
 from app.services.auth.service import change_password
-from app.services.users.service import change_user_role, get_settings, list_users, update_profile, update_settings
+from app.services.users.service import assignable_users, change_user_role, get_settings, list_users, update_profile, update_settings
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -25,6 +25,12 @@ def list_all(
     db: Session = Depends(get_db),
 ) -> dict:
     return {"data": {"items": [UserOut.from_user(u).model_dump(mode="json") for u in list_users(db)]}}
+
+
+@router.get("/assignable")
+def assignable(ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
+    """Active team members that a task can be assigned to. Needs no team-admin rights."""
+    return {"data": {"items": [{"id": u.id, "full_name": u.full_name, "role": u.role.name} for u in assignable_users(db)]}}
 
 
 @router.patch("/me")

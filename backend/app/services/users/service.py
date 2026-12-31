@@ -89,3 +89,8 @@ def change_user_role(
     db.refresh(target)
     return target
 
+
+
+def assignable_users(db: Session) -> list[User]:
+    """Active accounts only, ordered by name. Exposes no email or role-change rights."""
+    return list(db.scalars(select(User).where(User.is_active.is_(True)).order_by(User.full_name, User.id)))
