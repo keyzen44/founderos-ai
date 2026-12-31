@@ -12,6 +12,7 @@ from app.database import get_db
 from app.dependencies import AuthContext, get_auth_context
 from app.schemas.meetings import ActionItemIn, ActionItemPatch, MeetingIn, MeetingPatch
 from app.services.calendar.timeutil import parse_local
+from app.services.ai.meetings import extract_summary
 from app.services.meetings import service as svc
 from app.services.meetings.exports import FORMATS, export_meeting
 from app.services.tasks.service import serialize_task
@@ -145,15 +146,10 @@ def agenda_draft(meeting_id: int, ctx: AuthContext = Depends(get_auth_context), 
 
 @router.post("/{meeting_id}/summary/extract")
 def summary_extract(meeting_id: int, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
-    """AI extraction arrives in Stage 8. Until then this reports honestly that it is unavailable."""
-    svc.get_meeting(db, ctx, meeting_id)
+    """Draft a summary, decisions and action items from the meeting text. Nothing is saved."""
+    meeting = svc.get_meeting(db, ctx, meeting_id)
     svc.require_manage(ctx)
-    return {
-        "data": {
-            "status": "unavailable",
-            "reason": "AI summary extraction is delivered in Stage 8. Write the summary by hand for now.",
-        }
-    }
+    return {"data": extract_summary(db, ctx, meeting)}
 
 
 @router.post("/{meeting_id}/action-items", status_code=201)

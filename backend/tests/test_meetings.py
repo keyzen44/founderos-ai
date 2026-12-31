@@ -132,7 +132,8 @@ def test_txt_transcript_is_stored_and_summary_is_honestly_unavailable():
     assert r.json()["data"]["meeting"]["has_transcript"] is True
     assert r.json()["data"]["meeting"]["transcript_filename"] == "call.txt"
     summary = post(founder, f"/meetings/{m['id']}/summary/extract").json()["data"]
-    assert summary["status"] == "unavailable" and "Stage 8" in summary["reason"]
+    # With a transcript present the model is asked; with no model running the answer is honest and nothing is saved.
+    assert summary["status"] == "unavailable" and "not reachable" in summary["reason"]
 
 
 def test_docx_transcript_text_is_read():
