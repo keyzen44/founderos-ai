@@ -14,6 +14,7 @@ from app.models.presentations import Presentation, Slide
 from app.models.research import ResearchReport, ResearchRun, ResearchSource
 from app.models.trackers import Tracker, TrackerColumn, TrackerRow
 from app.models.meetings import Meeting, MeetingActionItem, meeting_stakeholders
+from app.models.notifications import Notification
 from app.models.password_reset import PasswordResetToken
 from app.models.rbac import Permission, Role, role_permissions
 from app.models.stakeholders import Project, Stakeholder, StakeholderCommunication, StakeholderNote, StakeholderRequest
@@ -32,6 +33,7 @@ __all__ = [
     "EmailDraft",
     "EmailDraftVersion",
     "Meeting",
+    "Notification",
     "MeetingActionItem",
     "PasswordResetToken",
     "Project",
