@@ -39,6 +39,7 @@ PERMISSIONS: dict[str, str] = {
     "search:read": "Search authorised records",
     "notifications:read": "View your notifications",
     "ai:use": "Use the AI assistant on authorised data",
+    "ai:manage": "Change AI model settings",
     "approvals:submit": "Submit items for approval",
     "approvals:decide": "Approve or reject submitted items",
     "automations:manage": "Enable, disable and configure automations",

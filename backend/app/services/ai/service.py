@@ -17,8 +17,8 @@ SETUP_STEPS = [
 ]
 
 
-def status(provider: Provider | None = None) -> dict[str, Any]:
-    active = provider or get_provider()
+def status(db: Session | None = None, provider: Provider | None = None) -> dict[str, Any]:
+    active = provider or get_provider(db)
     info = active.check()
     return {**info, "setup_steps": SETUP_STEPS, "features_depending_on_ai": [
         "Meeting summaries and action extraction",
@@ -35,7 +35,7 @@ def record(db: Session, ctx: AuthContext | None, action: str, provider: str, out
 
 def run_action(db: Session, ctx: AuthContext, action: str, system: str, user: str, validate, provider: Provider | None = None) -> dict[str, Any]:
     """Run one structured AI action. Returns {status, data} or {status, reason}; never raises for model failures."""
-    active = provider or get_provider()
+    active = provider or get_provider(db)
     try:
         data = run_structured(active, system, user, validate)
     except AIUnavailable as exc:

@@ -14,6 +14,7 @@ from app.core.errors import NotFoundError, PermissionDenied, ValidationError
 from app.core.time import utcnow
 from app.dependencies import AuthContext
 from app.models.ai import AIProposal
+from app.schemas.calendar import EventIn
 from app.schemas.tasks import TaskIn
 
 PROPOSAL_TTL = dt.timedelta(hours=24)
@@ -26,9 +27,17 @@ def _create_task(db: Session, ctx: AuthContext, data: TaskIn) -> str:
     return f"task:{task.id}"
 
 
+def _create_event(db: Session, ctx: AuthContext, data: EventIn) -> str:
+    from app.services.calendar.service import create_event
+
+    event = create_event(db, actor=ctx.user, data=data)
+    return f"event:{event.id}"
+
+
 # Allowlist. Each action names its schema, the permission it needs, and its executor.
 ACTIONS: dict[str, dict[str, Any]] = {
     "task.create": {"schema": TaskIn, "permission": "tasks:manage", "execute": _create_task, "label": "Create a task"},
+    "calendar.create_event": {"schema": EventIn, "permission": "calendar:manage", "execute": _create_event, "label": "Add a calendar event"},
 }
 
 
