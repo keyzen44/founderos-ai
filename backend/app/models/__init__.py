@@ -5,6 +5,7 @@ see the full schema.
 """
 
 from app.models.approvals import Approval, ApprovalEvent
+from app.models.automations import Automation, AutomationRun
 from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.calendar import CalendarEvent, CalendarEventChange
@@ -26,6 +27,8 @@ from app.models.user_settings import UserSettings
 
 __all__ = [
     "Approval",
+    "Automation",
+    "AutomationRun",
     "ApprovalEvent",
     "AuditLog",
     "Base",

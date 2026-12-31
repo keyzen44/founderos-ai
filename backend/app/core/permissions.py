@@ -42,6 +42,7 @@ PERMISSIONS: dict[str, str] = {
     "ai:manage": "Change AI model settings",
     "approvals:submit": "Submit items for approval",
     "approvals:decide": "Approve or reject submitted items",
+    "automations:read": "View automations and their run history",
     "automations:manage": "Enable, disable and configure automations",
 }
 

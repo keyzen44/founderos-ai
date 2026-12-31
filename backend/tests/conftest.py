@@ -13,6 +13,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_tmp_db.name}"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing for tests only
 os.environ["AUTH_EXPOSE_RESET_TOKEN"] = "true"  # tests read reset tokens from the response
 os.environ["APP_ENV"] = "development"
+os.environ["AUTOMATIONS_SCHEDULER_ENABLED"] = "false"  # tests run workflows explicitly
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

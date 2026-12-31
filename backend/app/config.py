@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1"
     ollama_timeout_seconds: int = 60
+    # Scheduled workflows. Tests switch this off so jobs never run in the background.
+    automations_scheduler_enabled: bool = True
     ai_provider: Literal["ollama", "openai", "none"] = "ollama"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
