@@ -32,9 +32,9 @@ describe("navigation config", () => {
     }
   });
 
-  it("marks the Stage 1-6 modules as implemented", () => {
+  it("marks the Stage 1-7 modules as implemented", () => {
     const implemented = NAV_ITEMS.filter((i) => i.implemented).map((i) => i.key);
-    expect(implemented.sort()).toEqual(["calendar", "dashboard", "documents", "email", "excel", "meetings", "research", "settings", "stakeholders", "tasks"]);
+    expect(implemented.sort()).toEqual(["calendar", "dashboard", "documents", "email", "excel", "meetings", "presentations", "reports", "research", "settings", "stakeholders", "tasks"]);
   });
 });
 

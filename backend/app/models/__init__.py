@@ -9,6 +9,7 @@ from app.models.base import Base
 from app.models.calendar import CalendarEvent, CalendarEventChange
 from app.models.communications import EmailDraft, EmailDraftVersion
 from app.models.documents import Document, DocumentVersion
+from app.models.presentations import Presentation, Slide
 from app.models.research import ResearchReport, ResearchRun, ResearchSource
 from app.models.trackers import Tracker, TrackerColumn, TrackerRow
 from app.models.meetings import Meeting, MeetingActionItem, meeting_stakeholders
@@ -42,9 +43,11 @@ __all__ = [
     "Task",
     "TaskComment",
     "TaskHistory",
+    "Presentation",
     "ResearchReport",
     "ResearchRun",
     "ResearchSource",
+    "Slide",
     "TaskSubtask",
     "Tracker",
     "TrackerColumn",

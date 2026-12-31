@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError
 
-from app.api.v1 import auth, calendar, dashboard, documents, emails, health, meetings, research, stakeholders, tasks, trackers, users
+from app.api.v1 import auth, calendar, dashboard, documents, emails, health, meetings, presentations, reports, research, search, stakeholders, tasks, trackers, users
 from app.config import settings
 from app.core.errors import AppError, app_error_handler, http_error_handler, validation_error_handler
 from app.database import SessionLocal, ensure_sqlite_dir
@@ -63,6 +63,9 @@ def create_app() -> FastAPI:
     app.include_router(documents.router, prefix="/api/v1")
     app.include_router(trackers.router, prefix="/api/v1")
     app.include_router(research.router, prefix="/api/v1")
+    app.include_router(search.router, prefix="/api/v1")
+    app.include_router(reports.router, prefix="/api/v1")
+    app.include_router(presentations.router, prefix="/api/v1")
     app.include_router(stakeholders.stakeholders_router, prefix="/api/v1")
     app.include_router(stakeholders.requests_router, prefix="/api/v1")
     app.include_router(stakeholders.projects_router, prefix="/api/v1")

@@ -144,7 +144,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/presentations",
     icon: "presentation",
     stage: 7,
-    implemented: false,
+    implemented: true,
     summary: "Editable PowerPoint decks generated from your topic and key points.",
     capabilities: [
       "Structured slide outline",
@@ -249,7 +249,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/reports",
     icon: "chart",
     stage: 7,
-    implemented: false,
+    implemented: true,
     summary: "Activity, task, meeting and deadline reports built from stored data.",
     capabilities: [
       "Daily, weekly and monthly reports",

@@ -43,3 +43,11 @@ RESEARCH_DEPTHS = ("quick", "standard", "deep")
 RESEARCH_FORMATS = ("brief", "report", "table")
 SOURCE_VERIFICATION = ("unverified", "link_opened", "checked", "not_found")
 RESEARCH_RUN_STATUSES = ("unavailable", "completed", "failed")
+
+# --- Stage 7: presentations and reports -------------------------------------
+SLIDE_KINDS = ("title", "agenda", "content", "findings", "recommendations", "conclusion", "table", "chart")
+DECK_THEMES = ("ink", "harbour", "mono")
+REPORT_TYPES_STAGE7 = (
+    "task_overview", "overdue_tasks", "meetings_actions", "stakeholder_requests",
+    "calendar_load", "communications_activity", "research_sources",
+)
