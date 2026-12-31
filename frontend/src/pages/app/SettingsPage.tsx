@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { AccountSettings } from "../../components/settings/AccountSettings";
+import { AIStatusCard } from "../../components/settings/AIStatusCard";
 import { TeamSettings } from "../../components/settings/TeamSettings";
 import { useAuth } from "../../lib/AuthContext";
 
@@ -47,6 +48,8 @@ export default function SettingsPage() {
         <AccountSettings />
 
         {hasPermission("users:read") && <TeamSettings />}
+
+        <AIStatusCard />
 
         <Card title="Notifications" description="Email and in-app alert preferences.">
           <Alert tone="info" title="Coming in Stage 9">
