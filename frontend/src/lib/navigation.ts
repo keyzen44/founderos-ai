@@ -234,7 +234,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/approvals",
     icon: "approvals",
     stage: 9,
-    implemented: false,
+    implemented: true,
     summary: "Review and decide on sensitive changes, communications and AI actions.",
     capabilities: [
       "Submit, approve and reject",

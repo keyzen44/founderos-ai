@@ -119,7 +119,13 @@ export default function DashboardPage() {
 
             <div className="flex flex-col gap-5">
               <Card title="Pending approvals" description="Items waiting for your decision.">
-                <p className="text-sm text-slate-500 dark:text-slate-400">{data.pending_approvals.reason ?? "Not available yet."}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  {data.pending_approvals.count === null
+                    ? data.pending_approvals.reason ?? "Not available yet."
+                    : data.pending_approvals.count === 0
+                      ? "Nothing is waiting for a decision."
+                      : `${data.pending_approvals.count} waiting for a decision.`}
+                </p>
               </Card>
               <AssistRequestsCard onQueued={() => setSuggestionsKey((k) => k + 1)} canTasks={canCreateTask} canCalendar={canCreateEvent} />
               <SuggestedActionsCard reloadKey={suggestionsKey} />
