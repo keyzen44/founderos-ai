@@ -111,3 +111,17 @@ def test_preferences_are_per_user_and_can_be_switched_back_on(client):
     mine = {i["kind"]: i["enabled"] for i in get(member, "/notifications/preferences").json()["data"]["items"]}
     assert mine["weekly_report"] is True
     assert _notify("founder@example.com", kind="weekly_report", title="Back on", dedupe_key="w-1") is not None
+
+
+def test_list_sorts_urgent_first_and_filters_by_minimum_priority(client):
+    _founder_and_member()
+    for priority in ("low", "urgent", "normal", "high"):
+        _notify("founder@example.com", kind="deadline", title=f"{priority} item", priority=priority)
+    session = _session_client("founder@example.com")
+
+    items = get(session, "/notifications").json()["data"]["items"]
+    assert [n["priority"] for n in items] == ["urgent", "high", "normal", "low"]
+
+    high_up = get(session, "/notifications?priority=high").json()["data"]["items"]
+    assert [n["priority"] for n in high_up] == ["urgent", "high"]
+    assert get(session, "/notifications?priority=loud").status_code == 422

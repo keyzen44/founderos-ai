@@ -3,7 +3,7 @@
 import datetime as dt
 from typing import Any, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -89,11 +89,26 @@ def set_preferences(db: Session, ctx: AuthContext, changes: dict[str, bool]) -> 
     return preferences(db, ctx)
 
 
-def list_for(db: Session, ctx: AuthContext, unread_only: bool = False, limit: int = 50) -> list[Notification]:
+def _rank(column):  # urgent first, then high, normal, low
+    return case({p: i for i, p in enumerate(PRIORITIES)}, value=column)
+
+
+def list_for(
+    db: Session,
+    ctx: AuthContext,
+    unread_only: bool = False,
+    limit: int = 50,
+    min_priority: Optional[str] = None,
+) -> list[Notification]:
+    if min_priority is not None and min_priority not in PRIORITIES:
+        raise ValidationError("Choose a valid priority.")
     stmt = select(Notification).where(Notification.user_id == ctx.user.id)
     if unread_only:
         stmt = stmt.where(Notification.read_at.is_(None))
-    stmt = stmt.order_by(Notification.created_at.desc(), Notification.id.desc()).limit(min(limit, MAX_LIST))
+    if min_priority is not None:
+        stmt = stmt.where(_rank(Notification.priority) >= PRIORITIES.index(min_priority))
+    stmt = stmt.order_by(_rank(Notification.priority).desc(), Notification.created_at.desc(), Notification.id.desc())
+    stmt = stmt.limit(min(limit, MAX_LIST))
     return list(db.scalars(stmt))
 
 

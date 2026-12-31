@@ -1,6 +1,6 @@
 """Signed-in user's own notifications: list, unread count, mark read."""
 
-from typing import Dict
+from typing import Dict, Optional
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
@@ -17,10 +17,11 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 def list_notifications(
     unread: bool = Query(False),
     limit: int = Query(50, ge=1, le=100),
+    priority: Optional[str] = Query(None, description="Show this priority and above: low, normal, high or urgent."),
     ctx: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ) -> dict:
-    rows = svc.list_for(db, ctx, unread_only=unread, limit=limit)
+    rows = svc.list_for(db, ctx, unread_only=unread, limit=limit, min_priority=priority)
     return {"data": {"items": [svc.serialize(r) for r in rows], "unread_count": svc.unread_count(db, ctx)}}
 
 

@@ -58,17 +58,18 @@ function NotificationList({ onChanged }: { onChanged: (n: number) => void }) {
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [urgentOnly, setUrgentOnly] = useState(false);
 
   const load = useCallback(() => {
     setError(null);
     notificationsApi
-      .list()
+      .list({ minPriority: urgentOnly ? "high" : undefined })
       .then((data) => {
         setItems(data.items);
         onChanged(data.unread_count);
       })
       .catch((err) => setError(describeError(err)));
-  }, [onChanged]);
+  }, [onChanged, urgentOnly]);
 
   useEffect(() => {
     load();
@@ -111,6 +112,14 @@ function NotificationList({ onChanged }: { onChanged: (n: number) => void }) {
             Mark all read
           </Button>
         )}
+      </div>
+      <div className="mt-2 flex gap-2" role="group" aria-label="Filter by priority">
+        <Button size="sm" variant={urgentOnly ? "secondary" : "primary"} aria-pressed={!urgentOnly} onClick={() => setUrgentOnly(false)}>
+          All
+        </Button>
+        <Button size="sm" variant={urgentOnly ? "primary" : "secondary"} aria-pressed={urgentOnly} onClick={() => setUrgentOnly(true)}>
+          High and urgent
+        </Button>
       </div>
       <div className="mt-2">
         {error && <ErrorState message={error} onRetry={load} />}

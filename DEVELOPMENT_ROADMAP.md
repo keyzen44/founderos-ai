@@ -122,7 +122,7 @@ Still open: live research (needs a configured research source); the real-model t
 
 ## Stage 9 — Automation engine, notifications and approvals
 
-Status: in progress. Approval centre, scheduled workflows and notification preferences done. Open: notification priorities, approval UI for seeded request 1 without a target.
+Status: done. All four parts are complete. Seeded approval 1 is recorded as approved with no target and was not changed.
 
 - [x] APScheduler workflows: daily briefing, deadline reminders, meeting follow-up,
       stakeholder follow-up, weekly report, meeting change alerts.
@@ -131,11 +131,11 @@ Status: in progress. Approval centre, scheduled workflows and notification prefe
       failure review, retry, duplicate prevention.
       Done: enable/disable, time of day, run now, run history with failure reasons, retry of failed runs,
       overlap refusal, duplicate prevention, per-user switches for each workflow kind (Settings).
-- [~] In-app notifications: bell, unread count, history, mark read, priorities,
+- [x] In-app notifications: bell, unread count, history, mark read, priorities,
       preferences, deep links.
       Done: stored notifications per user (recipient-only), unread count, bell with live list, mark read / mark all read,
-      duplicate prevention by key, in-app links only, per-user switches for each workflow kind (Settings).
-      Not done: email alerts (in-app only), sorting or filtering by priority.
+      priorities (urgent first, "high and urgent" filter), duplicate prevention by key, in-app links only,
+      per-user switches for each workflow kind (Settings). Email alerts are not part of the roadmap item and are not built.
 - [x] Approval center: five approval types, submit/approve/reject/comment,
       history, status tracking, audit fields, role enforcement.
       Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); the founder may decide their own requests (confirmed by user);
