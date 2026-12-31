@@ -7,11 +7,20 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, ValidationError
 from app.dependencies import AuthContext
-from app.models.notifications import Notification
+from app.models.notifications import Notification, NotificationPreference
 
 PRIORITIES = ("low", "normal", "high", "urgent")
+# Kinds a user can switch off. Other kinds (for example system notices) are always delivered.
+PREFERENCE_KINDS: dict[str, str] = {
+    "daily_briefing": "Daily briefing",
+    "deadline": "Deadline reminders",
+    "meeting_follow_up": "Meeting follow-up",
+    "stakeholder_follow_up": "Stakeholder follow-up",
+    "weekly_report": "Weekly report",
+    "meeting_change": "Meeting change alerts",
+}
 MAX_LIST = 100
 
 
@@ -33,6 +42,8 @@ def notify(
     """Store one notification. Returns None when the same dedupe key already exists for this user."""
     if priority not in PRIORITIES:
         raise ValueError(f"priority must be one of {PRIORITIES}")
+    if kind in PREFERENCE_KINDS and not is_enabled(db, user_id, kind):
+        return None  # the user switched this kind off; nothing is stored
     row = Notification(
         user_id=user_id,
         kind=kind[:64],
@@ -50,6 +61,32 @@ def notify(
     except IntegrityError:
         return None
     return row
+
+
+def is_enabled(db: Session, user_id: int, kind: str) -> bool:
+    row = db.get(NotificationPreference, (user_id, kind))
+    return True if row is None else row.enabled
+
+
+def preferences(db: Session, ctx: AuthContext) -> list[dict[str, Any]]:
+    return [
+        {"kind": kind, "label": label, "enabled": is_enabled(db, ctx.user.id, kind)}
+        for kind, label in PREFERENCE_KINDS.items()
+    ]
+
+
+def set_preferences(db: Session, ctx: AuthContext, changes: dict[str, bool]) -> list[dict[str, Any]]:
+    unknown = [k for k in changes if k not in PREFERENCE_KINDS]
+    if unknown:
+        raise ValidationError(f"Unknown notification kind: {unknown[0]}")
+    for kind, enabled in changes.items():
+        row = db.get(NotificationPreference, (ctx.user.id, kind))
+        if row is None:
+            db.add(NotificationPreference(user_id=ctx.user.id, kind=kind, enabled=enabled))
+        else:
+            row.enabled = enabled
+    db.commit()
+    return preferences(db, ctx)
 
 
 def list_for(db: Session, ctx: AuthContext, unread_only: bool = False, limit: int = 50) -> list[Notification]:

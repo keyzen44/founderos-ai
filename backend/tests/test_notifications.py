@@ -1,6 +1,6 @@
 from app.database import SessionLocal
 from app.services.notifications import service as svc
-from tests.helpers import get, login, new_client, post, register
+from tests.helpers import get, login, new_client, post, put, register
 
 
 def _founder_and_member():
@@ -83,3 +83,31 @@ def _session_client(email):
     c = new_client()
     login(c, email)
     return c
+
+
+def test_switching_a_kind_off_stops_new_notifications_only_for_that_user(client):
+    founder, member = _founder_and_member()
+    r = put(founder, "/notifications/preferences", {"kinds": {"deadline": False}})
+    assert r.status_code == 200, r.text
+    items = {i["kind"]: i["enabled"] for i in r.json()["data"]["items"]}
+    assert items["deadline"] is False and items["weekly_report"] is True
+
+    assert _notify("founder@example.com", kind="deadline", title="Muted", dedupe_key="muted-1") is None
+    assert _notify("member@example.com", kind="deadline", title="Heard", dedupe_key="heard-1") is not None
+    assert get(founder, "/notifications").json()["data"]["items"] == []
+
+
+def test_system_notices_cannot_be_switched_off(client):
+    founder, _ = _founder_and_member()
+    r = put(founder, "/notifications/preferences", {"kinds": {"test": False}})
+    assert r.status_code == 422
+    assert _notify("founder@example.com", kind="test", title="Still delivered") is not None
+
+
+def test_preferences_are_per_user_and_can_be_switched_back_on(client):
+    founder, member = _founder_and_member()
+    put(founder, "/notifications/preferences", {"kinds": {"weekly_report": False}})
+    put(founder, "/notifications/preferences", {"kinds": {"weekly_report": True}})
+    mine = {i["kind"]: i["enabled"] for i in get(member, "/notifications/preferences").json()["data"]["items"]}
+    assert mine["weekly_report"] is True
+    assert _notify("founder@example.com", kind="weekly_report", title="Back on", dedupe_key="w-1") is not None

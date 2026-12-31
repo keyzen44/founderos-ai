@@ -1,6 +1,9 @@
 """Signed-in user's own notifications: list, unread count, mark read."""
 
+from typing import Dict
+
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -19,6 +22,22 @@ def list_notifications(
 ) -> dict:
     rows = svc.list_for(db, ctx, unread_only=unread, limit=limit)
     return {"data": {"items": [svc.serialize(r) for r in rows], "unread_count": svc.unread_count(db, ctx)}}
+
+
+class PreferencesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kinds: Dict[str, bool]
+
+
+@router.get("/preferences")
+def get_preferences(ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
+    return {"data": {"items": svc.preferences(db, ctx)}}
+
+
+@router.put("/preferences")
+def put_preferences(payload: PreferencesIn, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
+    return {"data": {"items": svc.set_preferences(db, ctx, payload.kinds)}}
 
 
 @router.get("/unread-count")
