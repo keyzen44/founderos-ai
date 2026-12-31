@@ -88,12 +88,14 @@ def test_an_item_can_only_be_decided_once(client):
     assert r.status_code == 409
 
 
-def test_nobody_decides_their_own_request(client):
+def test_founder_can_decide_their_own_request_and_it_is_recorded(client):
     founder, _, _ = _team()
     item = _submit(founder)
     r = post(founder, f"/approvals/{item['id']}/decision", {"decision": "approved"})
-    assert r.status_code == 403
-    assert get(founder, f"/approvals/{item['id']}").json()["data"]["approval"]["status"] == "pending"
+    assert r.status_code == 200
+    approval = get(founder, f"/approvals/{item['id']}").json()["data"]["approval"]
+    assert approval["status"] == "approved"
+    assert approval["approver"] == approval["requester"]
 
 
 def test_only_approvers_can_decide(client):

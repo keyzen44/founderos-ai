@@ -157,8 +157,6 @@ def decide(db: Session, ctx: AuthContext, approval_id: int, decision: str, comme
         raise PermissionDenied("Only an approver can approve or reject items.")
     if decision not in ("approved", "rejected"):
         raise ValidationError("Decision must be approved or rejected.")
-    if row.requester_id == ctx.user.id:
-        raise PermissionDenied("You cannot decide on an item you submitted.")
     if row.status != "pending":
         raise ConflictError("This item has already been decided.")
     now = _now()

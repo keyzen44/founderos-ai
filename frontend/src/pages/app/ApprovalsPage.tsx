@@ -26,7 +26,7 @@ const FILTERS: { value: ApprovalStatus | "all"; label: string }[] = [
 ];
 
 export default function ApprovalsPage() {
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const { notify } = useToast();
   const canSubmit = hasPermission("approvals:submit");
   const canDecide = hasPermission("approvals:decide");
@@ -100,7 +100,7 @@ export default function ApprovalsPage() {
         </Card>
 
         {selectedId !== null ? (
-          <ApprovalDetail key={selectedId} id={selectedId} currentUserName={user?.full_name ?? null} canDecide={canDecide} onChanged={refresh} />
+          <ApprovalDetail key={selectedId} id={selectedId} canDecide={canDecide} onChanged={refresh} />
         ) : (
           <Card title="Details">
             <EmptyState icon="approvals" title="Select a request" description="Open a request to read it, decide on it, or add a comment." />
@@ -113,7 +113,7 @@ export default function ApprovalsPage() {
   );
 }
 
-function ApprovalDetail({ id, currentUserName, canDecide, onChanged }: { id: number; currentUserName: string | null; canDecide: boolean; onChanged: () => void }) {
+function ApprovalDetail({ id, canDecide, onChanged }: { id: number; canDecide: boolean; onChanged: () => void }) {
   const { notify } = useToast();
   const [approval, setApproval] = useState<Approval | null>(null);
   const [history, setHistory] = useState<ApprovalEvent[]>([]);
@@ -139,8 +139,7 @@ function ApprovalDetail({ id, currentUserName, canDecide, onChanged }: { id: num
   if (error) return <Card title="Details"><ErrorState message={error} onRetry={load} /></Card>;
   if (!approval) return <Card title="Details"><LoadingState label="Loading request" /></Card>;
 
-  const isOwn = currentUserName !== null && approval.requester === currentUserName;
-  const canAct = canDecide && approval.status === "pending" && !isOwn;
+  const canAct = canDecide && approval.status === "pending";
 
   const decide = async (decision: "approved" | "rejected") => {
     setBusy(decision);
@@ -195,9 +194,6 @@ function ApprovalDetail({ id, currentUserName, canDecide, onChanged }: { id: num
               <Button variant="danger" onClick={() => void decide("rejected")} loading={busy === "rejected"} disabled={busy !== null}>Reject</Button>
             </div>
           </div>
-        )}
-        {approval.status === "pending" && isOwn && (
-          <Alert tone="info">You submitted this request, so another approver has to decide on it.</Alert>
         )}
 
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">

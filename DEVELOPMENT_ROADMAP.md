@@ -138,7 +138,7 @@ Status: in progress. Approval centre, scheduled workflows and notification prefe
       Not done: email alerts (in-app only), sorting or filtering by priority.
 - [x] Approval center: five approval types, submit/approve/reject/comment,
       history, status tracking, audit fields, role enforcement.
-      Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); no self-approval;
+      Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); the founder may decide their own requests (confirmed by user);
       each request decided once; append-only history; audit log entries; requesters see only their own items.
       Done: approvals link to a meeting (meeting change) or document (release); approving applies the change
       in the same transaction, or nothing changes. Other types stay record-only by design.
