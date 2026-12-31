@@ -92,7 +92,7 @@ def serialize(draft: EmailDraft) -> dict[str, Any]:
         ],
         "send_status": "not_sent_by_app",
         "send_note": "FounderOS does not send email. Copy this draft into your own mail client to send it.",
-        "ai_actions": [{"key": k, "label": label, "status": "unavailable", "reason": "AI wording tools arrive in Stage 8."} for k, label in AI_ACTIONS.items()],
+        "ai_actions": [{"key": k, "label": label, "status": "available", "reason": "Suggests wording only. Nothing is saved or sent."} for k, label in AI_ACTIONS.items()],
     }
 
 

@@ -10,6 +10,7 @@ from app.core.work import EMAIL_KINDS, EMAIL_STATUSES
 from app.database import get_db
 from app.dependencies import AuthContext, get_auth_context
 from app.schemas.communications import ConfirmIn, EmailIn, EmailPatch
+from app.services.ai.wording import run_wording
 from app.services.communications import service as svc
 from app.services.communications.templates import FIELD_LABELS, KINDS, TONES, required_fields
 
@@ -83,8 +84,8 @@ def subject_options(draft_id: int, ctx: AuthContext = Depends(get_auth_context),
 
 @router.post("/{draft_id}/ai/{action}")
 def ai_action(draft_id: int, action: str, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
-    """Wording tools need the AI layer (Stage 8). Report that plainly rather than faking results."""
-    svc.get_draft(db, ctx, draft_id)
+    """Wording suggestion from the model. Nothing is saved or sent; the user applies it themselves."""
+    draft = svc.get_draft(db, ctx, draft_id)
     if action not in svc.AI_ACTIONS:
         raise ValidationError("Unknown action.", details=[{"field": "action", "message": "Choose a listed action."}])
-    return {"data": {"status": "unavailable", "action": action, "reason": "AI wording tools arrive in Stage 8."}}
+    return {"data": run_wording(db, ctx, draft, action)}
