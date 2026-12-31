@@ -10,6 +10,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
+# .dockerignore keeps local secrets, databases and virtualenvs out of the image.
 COPY . .
 
 # Persistent locations for SQLite dev data and user uploads/exports.

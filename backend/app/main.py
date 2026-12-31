@@ -38,10 +38,17 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     """Build and configure the FastAPI application."""
+    # The API reference is for development. Production does not publish it.
+    docs_url = None if settings.is_production else "/docs"
+    redoc_url = None if settings.is_production else "/redoc"
+    openapi_url = None if settings.is_production else "/openapi.json"
     app = FastAPI(
         title=settings.app_name,
         version="0.2.0",
         debug=settings.app_debug,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
         lifespan=lifespan,
         # CSRF applies to every state-changing request; safe methods pass through.
         dependencies=[Depends(enforce_csrf)],

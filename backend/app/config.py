@@ -7,7 +7,7 @@ hardcoded as a secret, and defaults are safe for local development only.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -70,10 +70,6 @@ class Settings(BaseSettings):
     tavily_api_key: str = ""
     serper_api_key: str = ""
 
-    # Automation
-    scheduler_enabled: bool = True
-    scheduler_timezone: str = "Asia/Kolkata"
-
     # Optional email (delivery not yet implemented; reserved for Stage 9)
     smtp_host: str = ""
     smtp_port: int = 587
@@ -96,6 +92,19 @@ class Settings(BaseSettings):
         if v and info.data.get("app_env") == "production":
             raise ValueError("AUTH_EXPOSE_RESET_TOKEN must be false in production")
         return v
+
+    @model_validator(mode="after")
+    def _production_must_be_hardened(self) -> "Settings":
+        if self.app_env != "production":
+            return self
+        problems = []
+        if self.app_debug:
+            problems.append("APP_DEBUG must be false in production")
+        if not self.session_cookie_secure:
+            problems.append("SESSION_COOKIE_SECURE must be true in production (serve the app over HTTPS)")
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
 
     @property
     def is_production(self) -> bool:
