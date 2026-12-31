@@ -204,7 +204,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/automations",
     icon: "zap",
     stage: 9,
-    implemented: false,
+    implemented: true,
     summary: "Scheduled briefings, deadline reminders and weekly reports.",
     capabilities: [
       "Daily founder briefing",

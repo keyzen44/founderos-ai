@@ -18,6 +18,7 @@ import EmailPage from "./pages/app/EmailPage";
 import MeetingsPage from "./pages/app/MeetingsPage";
 import PresentationsPage from "./pages/app/PresentationsPage";
 import ApprovalsPage from "./pages/app/ApprovalsPage";
+import AutomationsPage from "./pages/app/AutomationsPage";
 import ReportsPage from "./pages/app/ReportsPage";
 import SettingsPage from "./pages/app/SettingsPage";
 import StakeholdersPage from "./pages/app/StakeholdersPage";
@@ -39,6 +40,7 @@ const IMPLEMENTED_PAGES: Partial<Record<NavKey, ComponentType>> = {
   research: ResearchPage,
   presentations: PresentationsPage,
   approvals: ApprovalsPage,
+  automations: AutomationsPage,
   reports: ReportsPage,
   settings: SettingsPage,
 };

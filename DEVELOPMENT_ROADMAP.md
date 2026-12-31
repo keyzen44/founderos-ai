@@ -122,12 +122,15 @@ Still open: live research (needs a configured research source); the real-model t
 
 ## Stage 9 — Automation engine, notifications and approvals
 
-Status: in progress. Real-model check for Stage 8 was skipped at the user's request. Approval centre done.
+Status: in progress. Real-model check for Stage 8 was skipped at the user's request. Approval centre and scheduled workflows done.
 
-- [ ] APScheduler workflows: daily briefing, deadline reminders, meeting follow-up,
+- [x] APScheduler workflows: daily briefing, deadline reminders, meeting follow-up,
       stakeholder follow-up, weekly report, meeting change alerts.
-- [ ] Enable/disable/configure triggers and preferences, execution history,
+      Done: all six run on APScheduler (UTC), read real records only and create notifications with period keys.
+- [~] Enable/disable/configure triggers and preferences, execution history,
       failure review, retry, duplicate prevention.
+      Done: enable/disable, time of day, run now, run history with failure reasons, retry of failed runs,
+      overlap refusal, duplicate prevention. Not done: per-user workflow preferences.
 - [~] In-app notifications: bell, unread count, history, mark read, priorities,
       preferences, deep links.
       Done: stored notifications per user (recipient-only), unread count, bell with live list, mark read / mark all read,
