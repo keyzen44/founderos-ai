@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { dashboardApi, type DashboardData } from "../../api/dashboard";
 import { PRIORITY_LABELS, type Task } from "../../api/tasks";
+import { SuggestedActionsCard } from "../../components/ai/SuggestedActionsCard";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { Alert } from "../../components/ui/Alert";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
@@ -117,6 +118,7 @@ export default function DashboardPage() {
               <Card title="Pending approvals" description="Items waiting for your decision.">
                 <p className="text-sm text-slate-500 dark:text-slate-400">{data.pending_approvals.reason ?? "Not available yet."}</p>
               </Card>
+              <SuggestedActionsCard />
               <Card title="AI briefing" description="A summary of your day, written by the assistant.">
                 <p className="text-sm text-slate-500 dark:text-slate-400">{briefing ?? "The AI briefing is not available yet."}</p>
               </Card>
