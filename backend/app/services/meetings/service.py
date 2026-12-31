@@ -216,6 +216,14 @@ def create_meeting(db: Session, ctx: AuthContext, data: MeetingIn, tz: str) -> M
 
 
 def update_meeting(db: Session, ctx: AuthContext, meeting: Meeting, patch: MeetingPatch, tz: str) -> Meeting:
+    apply_meeting_patch(db, ctx, meeting, patch, tz)
+    db.commit()
+    db.refresh(meeting)
+    return meeting
+
+
+def apply_meeting_patch(db: Session, ctx: AuthContext, meeting: Meeting, patch: MeetingPatch, tz: str) -> Meeting:
+    """Change the meeting in the session without committing. Callers commit (or roll back) with their own change."""
     require_manage(ctx)
     fields = patch.model_dump(exclude_unset=True)
     if "timezone" in fields and fields["timezone"] is None:
@@ -240,8 +248,6 @@ def update_meeting(db: Session, ctx: AuthContext, meeting: Meeting, patch: Meeti
             value = ""  # text fields are stored as empty strings, never NULL
         setattr(meeting, key, value)
     meeting.timezone = zone
-    db.commit()
-    db.refresh(meeting)
     return meeting
 
 

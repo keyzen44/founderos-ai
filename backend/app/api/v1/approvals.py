@@ -1,6 +1,6 @@
 """Approval centre routes."""
 
-from typing import Optional
+from typing import Dict, Optional
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,6 +19,9 @@ class SubmitIn(BaseModel):
     approval_type: str = Field(min_length=1, max_length=32)
     title: str = Field(min_length=1, max_length=200)
     summary: str = Field(default="", max_length=4000)
+    target_type: Optional[str] = Field(default=None, max_length=16)
+    target_id: Optional[int] = None
+    changes: Optional[Dict[str, str]] = Field(default=None, max_length=10)
 
 
 class DecisionIn(BaseModel):
@@ -51,7 +54,7 @@ def list_all(
 
 @router.post("", status_code=201)
 def submit(payload: SubmitIn, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
-    row = svc.submit(db, ctx, payload.approval_type, payload.title, payload.summary)
+    row = svc.submit(db, ctx, payload.approval_type, payload.title, payload.summary, payload.target_type, payload.target_id, payload.changes)
     return {"data": {"approval": svc.serialize(db, row)}}
 
 

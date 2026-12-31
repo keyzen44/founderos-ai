@@ -3,7 +3,7 @@
 import datetime as dt
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -22,6 +22,11 @@ class Approval(Base):
     requested_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     decided_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     decision_comment: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # What the request is about, and the change to make when approved (only for types that apply a change).
+    target_type: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)  # meeting | document
+    target_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    change_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    applied_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ApprovalEvent(Base):

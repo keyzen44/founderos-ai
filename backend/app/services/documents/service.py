@@ -78,6 +78,7 @@ def serialize(doc: Document, *, full: bool = True) -> dict[str, Any]:
         "original_filename": doc.original_filename,
         "original_sha256": doc.original_sha256,
         "updated_at": as_utc(doc.updated_at).isoformat() if doc.updated_at else None,
+        "released_at": as_utc(doc.released_at).isoformat() if doc.released_at else None,
     }
     if full:
         data["content"] = doc.content

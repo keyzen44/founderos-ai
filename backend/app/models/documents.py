@@ -23,6 +23,8 @@ class Document(TimestampMixin, Base):
     original_bytes: Mapped[Optional[bytes]] = mapped_column(LargeBinary, nullable=True)
     created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     deleted_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    released_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    released_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     author = relationship("User", foreign_keys=[created_by], lazy="joined")
     versions = relationship(
