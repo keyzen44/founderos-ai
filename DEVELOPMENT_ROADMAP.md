@@ -122,7 +122,7 @@ Still open: live research (needs a configured research source); the real-model t
 
 ## Stage 9 — Automation engine, notifications and approvals
 
-Status: in progress. Real-model check for Stage 8 was skipped at the user's request.
+Status: in progress. Real-model check for Stage 8 was skipped at the user's request. Approval centre done.
 
 - [ ] APScheduler workflows: daily briefing, deadline reminders, meeting follow-up,
       stakeholder follow-up, weekly report, meeting change alerts.
@@ -132,8 +132,11 @@ Status: in progress. Real-model check for Stage 8 was skipped at the user's requ
       preferences, deep links.
       Done: stored notifications per user (recipient-only), unread count, bell with live list, mark read / mark all read,
       duplicate prevention by key, in-app links only. Not done: preferences, and nothing creates notifications yet.
-- [ ] Approval center: five approval types, submit/approve/reject/comment,
+- [x] Approval center: five approval types, submit/approve/reject/comment,
       history, status tracking, audit fields, role enforcement.
+      Done: five types; submit needs approvals:submit; decide needs approvals:decide (founder); no self-approval;
+      each request decided once; append-only history; audit log entries; requesters see only their own items.
+      Not done: linking an approval to the record it changes, and running the change when approved.
 
 ## Stage 10 — Integration, testing, security and deployment
 
