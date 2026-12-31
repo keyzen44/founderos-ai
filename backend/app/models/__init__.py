@@ -4,6 +4,7 @@ Import every model module here so Alembic autogenerate and ``Base.metadata``
 see the full schema.
 """
 
+from app.models.approvals import Approval, ApprovalEvent
 from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.calendar import CalendarEvent, CalendarEventChange
@@ -24,6 +25,8 @@ from app.models.user_session import UserSession
 from app.models.user_settings import UserSettings
 
 __all__ = [
+    "Approval",
+    "ApprovalEvent",
     "AuditLog",
     "Base",
     "CalendarEvent",
