@@ -9,14 +9,31 @@ import os
 import tempfile
 
 _tmp_db = tempfile.NamedTemporaryFile(prefix="founderos_test_", suffix=".db", delete=False)
+_tmp_db.close()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp_db.name}"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing for tests only
 os.environ["AUTH_EXPOSE_RESET_TOKEN"] = "true"  # tests read reset tokens from the response
 os.environ["APP_ENV"] = "development"
 os.environ["AUTOMATIONS_SCHEDULER_ENABLED"] = "false"  # tests run workflows explicitly
 
+import atexit  # noqa: E402
+
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+
+
+def _remove_test_database() -> None:
+    """Delete the temporary database when the test run ends (dispose first so the file is not held open)."""
+    from app.database import engine as _engine
+
+    _engine.dispose()
+    try:
+        os.remove(_tmp_db.name)
+    except OSError:
+        pass
+
+
+atexit.register(_remove_test_database)
 
 from app.core.rate_limit import rate_limiter  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
