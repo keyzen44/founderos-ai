@@ -26,6 +26,7 @@ type Body = Record<string, unknown> | unknown[] | FormData | undefined;
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 let csrfToken: string | null = null;
+let csrfRequest: Promise<string> | null = null; // one token request at a time, shared by concurrent callers
 
 function toApiError(status: number, parsed: unknown): ApiError {
   const env = (parsed as { error?: { code?: string; message?: string; details?: ApiError["details"] } })?.error;
@@ -37,21 +38,44 @@ function toApiError(status: number, parsed: unknown): ApiError {
   );
 }
 
-function parseText(text: string): unknown {
-  if (!text) return {};
+interface ParsedBody {
+  value: unknown;
+  valid: boolean;
+}
+
+/** An empty body is valid (for example 204). Anything else must be JSON; a proxy's HTML page is not. */
+function parseText(text: string): ParsedBody {
+  if (!text) return { value: {}, valid: true };
   try {
-    return JSON.parse(text);
+    return { value: JSON.parse(text), valid: true };
   } catch {
-    return {};
+    return { value: {}, valid: false };
   }
 }
 
+function bodyError(response: Response, body: ParsedBody): ApiError {
+  if (!response.ok) return new ApiError(response.status, "HTTP_ERROR", `Request failed with status ${response.status}.`);
+  if (!body.valid) {
+    return new ApiError(response.status, "INVALID_RESPONSE", "The server sent an unexpected response. Please try again.");
+  }
+  return toApiError(response.status, body.value);
+}
+
 async function fetchCsrfToken(): Promise<string> {
-  const response = await fetch("/api/v1/auth/csrf", { credentials: "include" });
-  const parsed = parseText(await response.text());
-  if (!response.ok) throw toApiError(response.status, parsed);
-  csrfToken = (parsed as { data: { csrf_token: string } }).data.csrf_token;
-  return csrfToken;
+  if (!csrfRequest) {
+    csrfRequest = (async () => {
+      try {
+        const response = await fetch("/api/v1/auth/csrf", { credentials: "include" });
+        const body = parseText(await response.text());
+        if (!response.ok || !body.valid) throw bodyError(response, body);
+        csrfToken = (body.value as { data: { csrf_token: string } }).data.csrf_token;
+        return csrfToken;
+      } finally {
+        csrfRequest = null;
+      }
+    })();
+  }
+  return csrfRequest;
 }
 
 async function request<T>(method: string, path: string, body?: Body, allowRetry = true): Promise<T> {
@@ -78,14 +102,14 @@ async function request<T>(method: string, path: string, body?: Body, allowRetry 
   const parsed = parseText(await response.text());
 
   if (response.status === 403 && !SAFE_METHODS.has(method) && allowRetry) {
-    if ((parsed as { error?: { code?: string } })?.error?.code === "CSRF_FAILED") {
+    if ((parsed.value as { error?: { code?: string } })?.error?.code === "CSRF_FAILED") {
       csrfToken = null;
       return request<T>(method, path, body, false);
     }
   }
 
-  if (!response.ok) throw toApiError(response.status, parsed);
-  return parsed as T;
+  if (!response.ok || !parsed.valid) throw bodyError(response, parsed);
+  return parsed.value as T;
 }
 
 export const api = {
