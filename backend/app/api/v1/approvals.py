@@ -3,7 +3,7 @@
 from typing import Dict, Optional
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -11,6 +11,7 @@ from app.dependencies import AuthContext, get_auth_context
 from app.services.approvals import service as svc
 
 router = APIRouter(prefix="/approvals", tags=["approvals"])
+MAX_CHANGE_VALUE = 500
 
 
 class SubmitIn(BaseModel):
@@ -20,8 +21,15 @@ class SubmitIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     summary: str = Field(default="", max_length=4000)
     target_type: Optional[str] = Field(default=None, max_length=16)
-    target_id: Optional[int] = None
+    target_id: Optional[int] = Field(default=None, gt=0)
     changes: Optional[Dict[str, str]] = Field(default=None, max_length=10)
+
+    @field_validator("changes")
+    @classmethod
+    def _bounded_values(cls, value: Optional[Dict[str, str]]) -> Optional[Dict[str, str]]:
+        if value is not None and any(len(v) > MAX_CHANGE_VALUE for v in value.values()):
+            raise ValueError(f"Each change value can be at most {MAX_CHANGE_VALUE} characters.")
+        return value
 
 
 class DecisionIn(BaseModel):

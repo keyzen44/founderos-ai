@@ -1,9 +1,10 @@
 """Authorised AI context, and proposals the user must confirm before anything runs."""
 
+import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -15,6 +16,7 @@ from app.services.ai import retrieval
 from app.services.users.service import get_settings
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+MAX_PAYLOAD_CHARS = 16_000
 
 
 class ProposalIn(BaseModel):
@@ -22,6 +24,13 @@ class ProposalIn(BaseModel):
 
     action: str = Field(min_length=1, max_length=64)
     payload: dict = Field(default_factory=dict)
+
+    @field_validator("payload")
+    @classmethod
+    def _bounded_size(cls, value: dict) -> dict:
+        if len(json.dumps(value, separators=(",", ":"))) > MAX_PAYLOAD_CHARS:
+            raise ValueError(f"The payload can be at most {MAX_PAYLOAD_CHARS} characters of JSON.")
+        return value
 
 
 @router.get("/context")
