@@ -40,6 +40,10 @@ def patch(client, url, json=None, csrf=True):
     return request(client, "PATCH", url, json, csrf)
 
 
+def delete(client, url, csrf=True):
+    return request(client, "DELETE", url, None, csrf)
+
+
 def get(client, url):
     return client.get("/api/v1" + url)
 
