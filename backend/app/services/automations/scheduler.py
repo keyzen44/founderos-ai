@@ -1,14 +1,20 @@
 """Background scheduler (APScheduler). Started from the app lifespan; tests switch it off."""
 
+import datetime as dt
 import logging
+import uuid
 from typing import Optional
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import or_, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.time import utcnow
 from app.database import SessionLocal
-from app.models.automations import Automation
+from app.models.automations import Automation, SchedulerLease
 from app.services.automations.workflows import WORKFLOWS
 
 log = logging.getLogger("founderos.automations")
@@ -24,10 +30,42 @@ def _trigger(key: str, hour: Optional[int]) -> CronTrigger:
     return CronTrigger(hour=hour if hour is not None else w.default_hour, minute=0)
 
 
+# Each server process has its own scheduler. With several workers, every process fires the
+# same cron time, so each job must be claimed before it runs. The claim is not released on
+# success: it expires on its own, which stops a slower worker from repeating the same run.
+LEASE_TTL = dt.timedelta(minutes=10)
+PROCESS_ID = uuid.uuid4().hex
+
+
+def acquire_lease(db: Session, name: str, holder: str, ttl: dt.timedelta = LEASE_TTL) -> bool:
+    """Take the lease if it is free, expired, or already held by ``holder``. Returns True when we hold it."""
+    now = utcnow().replace(tzinfo=None)
+    expires = now + ttl
+    claimed = db.execute(
+        update(SchedulerLease)
+        .where(SchedulerLease.name == name, or_(SchedulerLease.expires_at < now, SchedulerLease.holder == holder))
+        .values(holder=holder, expires_at=expires)
+    )
+    if claimed.rowcount == 1:
+        db.commit()
+        return True
+    db.rollback()
+    try:
+        db.add(SchedulerLease(name=name, holder=holder, expires_at=expires))
+        db.commit()
+        return True
+    except IntegrityError:  # another process created the row first
+        db.rollback()
+        return False
+
+
 def _job(key: str) -> None:
     from app.services.automations import service
 
     with SessionLocal() as db:
+        if not acquire_lease(db, f"automation:{key}", PROCESS_ID):
+            log.debug("workflow %s is claimed by another server process", key)
+            return
         try:
             service.run_scheduled(db, key)
         except Exception:  # noqa: BLE001

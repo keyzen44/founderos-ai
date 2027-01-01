@@ -33,3 +33,16 @@ class AutomationRun(Base):
     created_count: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     retry_of_id: Mapped[Optional[int]] = mapped_column(ForeignKey("automation_runs.id", ondelete="SET NULL"), nullable=True)
+
+
+class SchedulerLease(Base):
+    """A short-lived claim on one scheduled job, so only one server process runs it.
+
+    Times are naive UTC, so comparisons behave the same on SQLite and PostgreSQL.
+    """
+
+    __tablename__ = "scheduler_leases"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    holder: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=False))
