@@ -25,10 +25,21 @@ from app.models import Base  # noqa: E402
 from app.services.rbac.seed import seed_rbac  # noqa: E402
 
 
+def _stamp_head(engine) -> None:
+    """Record the migration head, as `alembic upgrade head` would, so the startup check passes."""
+    from app.core.schema import head_revision
+
+    with engine.begin() as conn:
+        conn.exec_driver_sql("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)")
+        conn.exec_driver_sql("DELETE FROM alembic_version")
+        conn.exec_driver_sql("INSERT INTO alembic_version (version_num) VALUES (?)", (head_revision(),))
+
+
 @pytest.fixture(autouse=True)
 def fresh_database():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    _stamp_head(engine)
     with SessionLocal() as db:
         seed_rbac(db)
     rate_limiter.reset()

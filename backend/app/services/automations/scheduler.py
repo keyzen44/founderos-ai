@@ -38,17 +38,11 @@ def start() -> None:
     global _scheduler
     if _scheduler is not None or not settings.automations_scheduler_enabled:
         return
-    from sqlalchemy.exc import OperationalError
-
     from app.services.automations import service
 
-    try:
-        with SessionLocal() as db:
-            service.ensure_catalogue(db)
-            rows = {a.key: a for a in db.query(Automation).all()}
-    except OperationalError:
-        log.warning("Automation tables are missing. Run `alembic upgrade head` and restart; scheduler not started.")
-        return
+    with SessionLocal() as db:
+        service.ensure_catalogue(db)
+        rows = {a.key: a for a in db.query(Automation).all()}
     _scheduler = BackgroundScheduler(timezone="UTC")
     for key in WORKFLOWS:
         _scheduler.add_job(_job, _trigger(key, rows[key].hour if key in rows else None), args=[key], id=key, replace_existing=True, max_instances=1, coalesce=True)

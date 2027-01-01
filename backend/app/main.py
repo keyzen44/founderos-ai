@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.exc import OperationalError
 
 from app.api.v1 import ai, ai_actions, approvals, auth, automations, calendar, dashboard, documents, emails, health, meetings, notifications, presentations, reports, research, search, stakeholders, tasks, trackers, users
 from app.config import settings
 from app.core.errors import AppError, app_error_handler, http_error_handler, validation_error_handler
-from app.database import SessionLocal, ensure_sqlite_dir
+from app.core.schema import check_schema
+from app.database import SessionLocal, engine, ensure_sqlite_dir
 from app.dependencies import enforce_csrf
 from app.services.rbac.seed import seed_rbac
 
@@ -22,11 +22,10 @@ logger = logging.getLogger("founderos")
 async def lifespan(app: FastAPI):
     """Startup/shutdown hooks."""
     ensure_sqlite_dir()
-    try:
-        with SessionLocal() as db:
-            seed_rbac(db)
-    except OperationalError:
-        logger.warning("Database schema is missing. Run `alembic upgrade head` and restart.")
+    # Fail fast: a database that is not migrated to head must not serve requests.
+    check_schema(engine)
+    with SessionLocal() as db:
+        seed_rbac(db)
     from app.services.automations import scheduler
 
     scheduler.start()
