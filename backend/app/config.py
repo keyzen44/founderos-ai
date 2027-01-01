@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # no email delivery is configured yet. Forbidden in production.
     auth_expose_reset_token: bool = False
 
+    # Largest request body accepted. Uploads are capped at 10 MB by their services.
+    max_request_bytes: int = 12 * 1024 * 1024
+
     # Rate limiting (general)
     rate_limit_requests: int = 100
     rate_limit_window_seconds: int = 60

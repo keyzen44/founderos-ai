@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import ai, ai_actions, approvals, auth, automations, calendar, dashboard, documents, emails, health, meetings, notifications, presentations, reports, research, search, stakeholders, tasks, trackers, users
 from app.config import settings
 from app.core.errors import AppError, app_error_handler, http_error_handler, validation_error_handler
+from app.core.limits import BodySizeLimitMiddleware
 from app.core.schema import check_schema
 from app.database import SessionLocal, engine, ensure_sqlite_dir
 from app.dependencies import enforce_csrf
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
         dependencies=[Depends(enforce_csrf)],
     )
 
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
