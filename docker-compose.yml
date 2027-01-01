@@ -1,0 +1,59 @@
+# FounderOS AI — local development compose
+# Usage: cp .env.example .env && docker compose up --build
+
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/founderos.db}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      AUTOMATIONS_SCHEDULER_ENABLED: ${AUTOMATIONS_SCHEDULER_ENABLED:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend-data:/app/data
+      - backend-uploads:/app/uploads
+      - backend-exports:/app/exports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Optional PostgreSQL for production-like local runs.
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: founderos
+  #     POSTGRES_PASSWORD: founderos
+  #     POSTGRES_DB: founderos
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+  # Optional local Ollama. Pull a model with:
+  #   docker compose exec ollama ollama pull llama3.1
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+
+volumes:
+  backend-data:
+  backend-uploads:
+  backend-exports:
+  # postgres-data:
+  # ollama-data:

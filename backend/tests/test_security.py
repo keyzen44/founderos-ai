@@ -1,0 +1,51 @@
+import pytest
+
+from app.core.errors import RateLimitedError
+from app.core.rate_limit import RateLimiter
+from app.core.security import constant_time_equal, hash_password, hash_token, new_token, verify_password
+
+
+def test_password_hash_verifies_and_is_not_plaintext():
+    stored = hash_password("correct horse battery")
+    assert stored != "correct horse battery"
+    assert stored.startswith("$2")
+    assert verify_password("correct horse battery", stored)
+    assert not verify_password("wrong password", stored)
+
+
+def test_verify_password_tolerates_malformed_hash():
+    assert verify_password("anything", "not-a-bcrypt-hash") is False
+
+
+def test_tokens_are_random_and_only_hashes_are_comparable():
+    a, b = new_token(), new_token()
+    assert a != b
+    assert len(a) >= 40
+    digest = hash_token(a)
+    assert digest != a
+    assert len(digest) == 64
+    assert hash_token(a) == digest
+
+
+def test_constant_time_equal_is_strict():
+    assert constant_time_equal("abc", "abc")
+    assert not constant_time_equal("abc", "abd")
+    assert not constant_time_equal("abc", "ab")
+
+
+def test_rate_limiter_blocks_after_limit_per_key():
+    limiter = RateLimiter()
+    for _ in range(3):
+        limiter.hit("k", 3, 60)
+    with pytest.raises(RateLimitedError):
+        limiter.hit("k", 3, 60)
+    limiter.hit("other", 3, 60)  # separate key unaffected
+
+
+def test_audit_metadata_drops_secret_like_keys():
+    from app.core.audit import _sanitize
+
+    cleaned = _sanitize({"reason": "bad_password", "new_password": "x", "reset_token": "y", "csrf_token": "z", "from": "A"})
+    assert cleaned is not None
+    assert "new_password" not in cleaned and "reset_token" not in cleaned and "csrf" not in cleaned
+    assert '"reason": "bad_password"' in cleaned and '"from": "A"' in cleaned

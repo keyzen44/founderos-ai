@@ -1,0 +1,106 @@
+/**
+ * Typed API client.
+ *
+ * - All calls go through the Vite dev proxy (`/api`), so the browser never targets
+ *   localhost directly and the session cookie is same-origin.
+ * - Unsafe methods send the CSRF token from `GET /auth/csrf` in `X-CSRF-Token`.
+ *   If the server reports a CSRF failure, the token is refreshed and the request
+ *   is retried once.
+ */
+
+export class ApiError extends Error {
+  code: string;
+  status: number;
+  details: Array<{ field?: string; message?: string; [key: string]: unknown }>;
+
+  constructor(status: number, code: string, message: string, details: ApiError["details"] = []) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+type Body = Record<string, unknown> | unknown[] | FormData | undefined;
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+let csrfToken: string | null = null;
+
+function toApiError(status: number, parsed: unknown): ApiError {
+  const env = (parsed as { error?: { code?: string; message?: string; details?: ApiError["details"] } })?.error;
+  return new ApiError(
+    status,
+    env?.code ?? "HTTP_ERROR",
+    env?.message ?? `Request failed with status ${status}.`,
+    env?.details ?? [],
+  );
+}
+
+function parseText(text: string): unknown {
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
+
+async function fetchCsrfToken(): Promise<string> {
+  const response = await fetch("/api/v1/auth/csrf", { credentials: "include" });
+  const parsed = parseText(await response.text());
+  if (!response.ok) throw toApiError(response.status, parsed);
+  csrfToken = (parsed as { data: { csrf_token: string } }).data.csrf_token;
+  return csrfToken;
+}
+
+async function request<T>(method: string, path: string, body?: Body, allowRetry = true): Promise<T> {
+  const headers: Record<string, string> = {};
+  // FormData (file uploads) sets its own multipart Content-Type; everything else is JSON.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
+  if (!SAFE_METHODS.has(method)) {
+    headers["X-CSRF-Token"] = csrfToken ?? (await fetchCsrfToken());
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      credentials: "include",
+      headers,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection and try again.");
+  }
+
+  const parsed = parseText(await response.text());
+
+  if (response.status === 403 && !SAFE_METHODS.has(method) && allowRetry) {
+    if ((parsed as { error?: { code?: string } })?.error?.code === "CSRF_FAILED") {
+      csrfToken = null;
+      return request<T>(method, path, body, false);
+    }
+  }
+
+  if (!response.ok) throw toApiError(response.status, parsed);
+  return parsed as T;
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>("GET", path),
+  post: <T>(path: string, body?: Body) => request<T>("POST", path, body ?? {}),
+  put: <T>(path: string, body?: Body) => request<T>("PUT", path, body ?? {}),
+  patch: <T>(path: string, body?: Body) => request<T>("PATCH", path, body ?? {}),
+  delete: <T>(path: string) => request<T>("DELETE", path),
+};
+
+export interface HealthResponse {
+  data: {
+    status: string;
+    app: string;
+    version: string;
+    environment: string;
+  };
+}
