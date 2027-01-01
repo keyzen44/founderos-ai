@@ -97,9 +97,12 @@ The app refuses to start in production (`APP_ENV=production`) unless:
 - `AUTH_EXPOSE_RESET_TOKEN=false`.
 
 In production the API reference pages (`/docs`, `/redoc`, `/openapi.json`) are turned off.
-Email delivery is not built yet, so in production a password reset request reports
-`delivery: not_configured` and no token is issued. Users cannot reset a password in production
-until email delivery is added.
+Password reset emails are sent over SMTP. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASSWORD` and `SMTP_FROM` (port 465 uses implicit TLS; other ports use STARTTLS). The link points
+at `FRONTEND_ORIGIN`. Without `SMTP_HOST`, a reset request reports `delivery: not_configured` and no
+token is issued, so users cannot reset a password in that setup. Sending failures are logged without
+the token, and the reply to the caller is the same either way, so the endpoint does not reveal which
+emails have accounts.
 
 ## Backup and recovery
 

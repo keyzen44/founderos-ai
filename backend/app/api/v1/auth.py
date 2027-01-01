@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -12,7 +12,9 @@ from app.core.security import new_csrf_token
 from app.database import get_db
 from app.dependencies import AuthContext, get_auth_context
 from app.schemas.auth import LoginIn, PasswordResetIn, PasswordResetRequestIn, RegisterIn, UserOut
+from app.services.auth.mailer import send_reset_email
 from app.services.auth.service import (
+    normalize_email,
     authenticate,
     confirm_password_reset,
     register_user,
@@ -93,14 +95,21 @@ def me(ctx: AuthContext = Depends(get_auth_context)) -> dict:
 
 
 @router.post("/password-reset-request", status_code=202)
-def password_reset_request(payload: PasswordResetRequestIn, request: Request, db: Session = Depends(get_db)) -> dict:
+def password_reset_request(
+    payload: PasswordResetRequestIn,
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> dict:
     _limit(request, "reset")
     token = request_password_reset(db, email=payload.email, ip=_client_ip(request))
     data: dict = {
         "message": "If an account exists for that email, password reset instructions have been prepared.",
-        # Email delivery is not implemented yet (optional SMTP lands in Stage 9).
         "delivery": "email" if settings.smtp_host else "not_configured",
     }
+    if token and settings.smtp_host:
+        # Sent after the response, so the reply takes the same time whether or not the account exists.
+        background.add_task(send_reset_email, normalize_email(payload.email), token)
     if token and settings.auth_expose_reset_token:
         data["reset_token"] = token  # development/test only; blocked in production
     return {"data": data}
