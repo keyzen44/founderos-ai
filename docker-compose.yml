@@ -4,13 +4,23 @@
 services:
   backend:
     build: ./backend
+    # Apply migrations first: the app refuses to start against an unmigrated database.
+    # One worker only: the scheduler runs in every worker process, so keep a single one.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"
     env_file: .env
     environment:
       DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/founderos.db}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       AUTOMATIONS_SCHEDULER_ENABLED: ${AUTOMATIONS_SCHEDULER_ENABLED:-true}
+      # Hard-coded, not read from .env: .env usually holds localhost for host-run development,
+      # and this value must always point at the "ollama" service inside the Compose network.
+      # To use an Ollama server elsewhere, edit this line.
+      OLLAMA_BASE_URL: http://ollama:11434
     ports:
       - "8000:8000"
+    depends_on:
+      ollama:
+        condition: service_started
     volumes:
       - backend-data:/app/data
       - backend-uploads:/app/uploads
@@ -27,7 +37,17 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Local model server for the AI assistant. Pull a model once:
+  #   docker compose exec ollama ollama pull llama3.1
+  # The app still starts without it; AI features show "unavailable" until a model is reachable.
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama
     restart: unless-stopped
 
   # Optional PostgreSQL for production-like local runs.
@@ -42,18 +62,9 @@ services:
   #   ports:
   #     - "5432:5432"
 
-  # Optional local Ollama. Pull a model with:
-  #   docker compose exec ollama ollama pull llama3.1
-  # ollama:
-  #   image: ollama/ollama:latest
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama-data:/root/.ollama
-
 volumes:
   backend-data:
   backend-uploads:
   backend-exports:
+  ollama-data:
   # postgres-data:
-  # ollama-data:

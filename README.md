@@ -82,6 +82,8 @@ Then, in a second window: `cd frontend; npm install; npm run dev`.
 ```bash
 cp .env.example .env
 docker compose up --build
+# First run only: download the model the AI assistant uses (until then AI features show as unavailable)
+docker compose exec ollama ollama pull llama3.1
 ```
 
 The compose file runs the API as a non-root user and serves the frontend with nginx on port 80.
