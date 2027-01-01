@@ -49,3 +49,34 @@ def test_audit_metadata_drops_secret_like_keys():
     assert cleaned is not None
     assert "new_password" not in cleaned and "reset_token" not in cleaned and "csrf" not in cleaned
     assert '"reason": "bad_password"' in cleaned and '"from": "A"' in cleaned
+
+
+def test_idle_keys_are_forgotten_so_memory_does_not_grow_without_limit(monkeypatch):
+    from app.core import rate_limit as rl
+
+    clock = [1000.0]
+    monkeypatch.setattr(rl.time, "monotonic", lambda: clock[0])
+    limiter = RateLimiter(max_tracked_keys=50)
+    for i in range(50):
+        limiter.hit(f"client-{i}", 5, 60)
+    assert limiter.tracked_keys() == 50
+
+    clock[0] += 61  # every window has passed
+    limiter.hit("new-client", 5, 60)
+    assert limiter.tracked_keys() == 1
+
+
+def test_active_keys_are_kept_when_the_table_is_pruned(monkeypatch):
+    from app.core import rate_limit as rl
+
+    clock = [1000.0]
+    monkeypatch.setattr(rl.time, "monotonic", lambda: clock[0])
+    limiter = RateLimiter(max_tracked_keys=3)
+    limiter.hit("busy", 2, 60)
+    limiter.hit("busy", 2, 60)  # at the limit now
+    limiter.hit("idle-a", 2, 60)
+    limiter.hit("idle-b", 2, 60)
+    clock[0] += 30
+    limiter.hit("newcomer", 2, 60)  # triggers pruning
+    with __import__("pytest").raises(RateLimitedError):
+        limiter.hit("busy", 2, 60)  # still tracked, still limited
