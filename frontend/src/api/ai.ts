@@ -44,8 +44,10 @@ export const proposalsApi = {
   reject: (id: number) => api.post<{ data: { proposal: AIProposal } }>(`/ai/proposals/${id}/reject`).then((r) => r.data.proposal),
 };
 
+export type AIProviderName = "ollama" | "bundled" | "none";
+
 export interface AISettingsView {
-  provider: "ollama" | "none";
+  provider: AIProviderName;
   model: string;
   base_url: string;
   timeout_seconds: number;
@@ -55,7 +57,7 @@ export interface AISettingsView {
 }
 
 export type AISettingsInput = {
-  provider: "ollama" | "none";
+  provider: AIProviderName;
   model: string;
   base_url: string;
   timeout_seconds: number;

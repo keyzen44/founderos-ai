@@ -136,6 +136,10 @@ def get_provider(db: Session | None = None) -> Provider:
     cfg = effective_config(db)
     if cfg["provider"] == "ollama":
         return OllamaProvider(cfg["model"], cfg["timeout_seconds"], cfg["base_url"])
+    if cfg["provider"] == "bundled":
+        from app.services.ai.bundled import BundledProvider
+
+        return BundledProvider(cfg["timeout_seconds"])
     if cfg["provider"] == "none":
         return NoProvider()
     return NotYetSupported(cfg["provider"])

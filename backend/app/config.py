@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = 60
     # Scheduled workflows. Tests switch this off so jobs never run in the background.
     automations_scheduler_enabled: bool = True
-    ai_provider: Literal["ollama", "openai", "none"] = "ollama"
+    ai_provider: Literal["ollama", "bundled", "openai", "none"] = "ollama"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
 

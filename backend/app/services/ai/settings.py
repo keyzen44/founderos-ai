@@ -14,7 +14,7 @@ from app.models.ai import AISettings
 from app.services.ai.provider import SETTINGS_ROW_ID, effective_config, get_provider
 
 MANAGE = "ai:manage"
-PROVIDERS = ("ollama", "none")  # "openai" is listed in config but has no adapter yet, so it is not selectable.
+PROVIDERS = ("ollama", "bundled", "none")  # "openai" is listed in config but has no adapter yet, so it is not selectable.
 MODEL_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,100}$")
 
 
@@ -53,7 +53,7 @@ def update(db: Session, ctx: AuthContext, data: dict[str, Any]) -> dict[str, Any
     current_cfg = effective_config(db)
     provider = data.get("provider", current_cfg["provider"])
     if provider not in PROVIDERS:
-        _fail("provider", "Choose Ollama or AI off. Other providers are not built yet.")
+        _fail("provider", "Choose Ollama, the bundled model, or AI off. Other providers are not built yet.")
     model = str(data.get("model", current_cfg["model"])).strip()
     if not MODEL_RE.match(model):
         _fail("model", "Use letters, numbers and . _ : / - only (up to 100 characters).")

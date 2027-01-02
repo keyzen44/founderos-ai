@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
-import { aiSettingsApi, type AISettingsView } from "../../api/ai";
+import { aiSettingsApi, type AIProviderName, type AISettingsView } from "../../api/ai";
 import { fieldErrorsFrom, type FieldErrors } from "../../lib/formErrors";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
@@ -11,6 +11,7 @@ import { useToast } from "../ui/Toast";
 
 const PROVIDER_LABELS: Record<string, string> = {
   ollama: "Ollama (local model)",
+  bundled: "Bundled model (runs in the app)",
   none: "AI off",
 };
 
@@ -19,7 +20,7 @@ export function AISettingsForm({ onSaved }: { onSaved: () => void }) {
   const { notify } = useToast();
   const [saved, setSaved] = useState<AISettingsView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [provider, setProvider] = useState<"ollama" | "none">("ollama");
+  const [provider, setProvider] = useState<AIProviderName>("ollama");
   const [model, setModel] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [timeout, setTimeoutSeconds] = useState("60");
@@ -97,7 +98,7 @@ export function AISettingsForm({ onSaved }: { onSaved: () => void }) {
           label="Provider"
           name="provider"
           value={provider}
-          onChange={(e) => setProvider(e.target.value as "ollama" | "none")}
+          onChange={(e) => setProvider(e.target.value as AIProviderName)}
           error={errors.provider}
           hint="AI off keeps every other feature working."
         >
