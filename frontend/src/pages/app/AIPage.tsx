@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { aiApi, type AIStatus } from "../../api/ai";
 import { SuggestedActionsCard } from "../../components/ai/SuggestedActionsCard";
 import { AssistRequestsCard } from "../../components/ai/AssistRequestsCard";
+import { AssistHistoryCard } from "../../components/ai/AssistHistoryCard";
 import { AIStatusCard } from "../../components/settings/AIStatusCard";
 import { Icon, type IconName } from "../../components/ui/Icon";
 import { useAuth } from "../../lib/AuthContext";
@@ -16,6 +17,8 @@ export default function AIPage() {
   const { hasPermission } = useAuth();
   const item = getNavItem("ai");
   const [suggestionsKey, setSuggestionsKey] = useState(0);
+  const [historyKey, setHistoryKey] = useState(0);
+  const bumpHistory = () => setHistoryKey((k) => k + 1);
   const [status, setStatus] = useState<AIStatus | null>(null);
 
   useEffect(() => {
@@ -69,15 +72,19 @@ export default function AIPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
           <AssistRequestsCard
-            onQueued={() => setSuggestionsKey((k) => k + 1)}
+            onQueued={() => {
+              setSuggestionsKey((k) => k + 1);
+              bumpHistory();
+            }}
             canTasks={hasPermission("tasks:manage")}
             canCalendar={hasPermission("calendar:manage")}
           />
-          <SuggestedActionsCard reloadKey={suggestionsKey} />
+          <SuggestedActionsCard reloadKey={suggestionsKey} onDecided={bumpHistory} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
           <AIStatusCard showSettings={false} />
+          <AssistHistoryCard reloadKey={historyKey} />
         </div>
       </div>
     </>

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import AuthContext, get_auth_context
 from app.services.ai import service as svc
+from app.services.ai import history as ai_history
 from app.services.ai import settings as ai_settings
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -26,6 +27,12 @@ class SettingsIn(BaseModel):
 @router.get("/status")
 def status(ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
     return {"data": svc.status(db)}
+
+
+@router.get("/history")
+def history(ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
+    """The user's own assistant runs and suggestion outcomes. No prompts or suggested text."""
+    return {"data": {"items": ai_history.list_history(db, ctx)}}
 
 
 @router.get("/settings")

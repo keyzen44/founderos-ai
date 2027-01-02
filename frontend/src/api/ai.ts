@@ -14,7 +14,19 @@ export interface AIStatus {
 
 export const aiApi = {
   status: () => api.get<{ data: AIStatus }>("/ai/status").then((r) => r.data),
+  history: () => api.get<{ data: { items: AIHistoryItem[] } }>("/ai/history").then((r) => r.data.items),
 };
+
+/** One line of the assistant history. Never contains prompts, model output or suggested text. */
+export interface AIHistoryItem {
+  id: string;
+  kind: "run" | "suggestion";
+  label: string;
+  outcome: string;
+  tone: "neutral" | "indigo" | "success" | "warning" | "danger";
+  detail: string;
+  created_at: string | null;
+}
 
 export interface AIProposal {
   id: number;

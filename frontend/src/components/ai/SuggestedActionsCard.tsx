@@ -23,7 +23,7 @@ export function resultMessage(result: string): string {
 }
 
 /** Actions the assistant suggested. Nothing runs until the user presses Confirm. */
-export function SuggestedActionsCard({ reloadKey = 0 }: { reloadKey?: number }) {
+export function SuggestedActionsCard({ reloadKey = 0, onDecided }: { reloadKey?: number; onDecided?: () => void }) {
   const { notify } = useToast();
   const [items, setItems] = useState<AIProposal[] | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -48,6 +48,7 @@ export function SuggestedActionsCard({ reloadKey = 0 }: { reloadKey?: number }) 
     try {
       const updated = action === "confirm" ? await proposalsApi.confirm(proposal.id) : await proposalsApi.reject(proposal.id);
       setItems((cur) => (cur ?? []).filter((p) => p.id !== proposal.id));
+      onDecided?.();
       if (action === "confirm") {
         const done = updated.status === "confirmed";
         notify({ tone: done ? "success" : "danger", title: done ? "Suggestion confirmed" : "Could not complete", message: done ? resultMessage(updated.result) : updated.result });
