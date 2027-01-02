@@ -76,4 +76,20 @@ describe("API client", () => {
       .mockResolvedValueOnce(jsonResponse({ data: { ok: true } }));
     await expect(api.post("/tasks", { title: "x" })).resolves.toEqual({ data: { ok: true } });
   });
+
+  it("keeps the server's message and field details on a validation error", async () => {
+    const { api } = await loadClient();
+    fetchMock.mockResolvedValueOnce(csrfOk()).mockResolvedValueOnce(
+      jsonResponse(
+        { error: { code: "VALIDATION_ERROR", message: "Some details are missing for this email.", details: [{ field: "topic", message: "Topic is required." }] } },
+        422,
+      ),
+    );
+    await expect(api.post("/emails", { kind: "follow_up" })).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      status: 422,
+      message: "Some details are missing for this email.",
+      details: [{ field: "topic", message: "Topic is required." }],
+    });
+  });
 });

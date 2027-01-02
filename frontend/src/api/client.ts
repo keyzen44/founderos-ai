@@ -53,12 +53,11 @@ function parseText(text: string): ParsedBody {
   }
 }
 
+/** Error for a failed response. The server's error envelope wins; anything else gets a generic message. */
 function bodyError(response: Response, body: ParsedBody): ApiError {
+  if (body.valid && (body.value as { error?: unknown })?.error) return toApiError(response.status, body.value);
   if (!response.ok) return new ApiError(response.status, "HTTP_ERROR", `Request failed with status ${response.status}.`);
-  if (!body.valid) {
-    return new ApiError(response.status, "INVALID_RESPONSE", "The server sent an unexpected response. Please try again.");
-  }
-  return toApiError(response.status, body.value);
+  return new ApiError(response.status, "INVALID_RESPONSE", "The server sent an unexpected response. Please try again.");
 }
 
 async function fetchCsrfToken(): Promise<string> {
