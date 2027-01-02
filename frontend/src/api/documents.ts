@@ -70,6 +70,12 @@ export const documentsApi = {
 
   remove: (id: number) => api.delete<{ data: { status: string } }>(`/documents/${id}`),
 
+  /** Suggestion only. Nothing is saved; the user applies it in the editor and saves. */
+  assist: (id: number, action: DocumentAssistAction, instruction: string) =>
+    api
+      .post<{ data: DocumentAssistResult }>(`/documents/${id}/ai/${action}`, { instruction })
+      .then((r) => r.data),
+
   restore: (id: number, versionNo: number) =>
     api.post<{ data: { document: DocumentDetail } }>(`/documents/${id}/restore/${versionNo}`).then((r) => r.data.document),
 
@@ -85,3 +91,10 @@ export const documentsApi = {
   exportUrl: (id: number, format: DocumentFormat) => `/api/v1/documents/${id}/export?format=${format}`,
   originalUrl: (id: number) => `/api/v1/documents/${id}/original`,
 };
+
+export type DocumentAssistAction = "draft" | "rewrite" | "grammar" | "summarize";
+
+export type DocumentAssistResult =
+  | { status: "completed"; data: { action: string; suggestion: string; note: string } }
+  | { status: "unavailable"; reason: string; code?: string };
+

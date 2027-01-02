@@ -17,6 +17,7 @@ import { Button, buttonClasses } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Input, Select, Textarea } from "../../components/ui/Field";
+import { DocumentAssistCard } from "../../components/documents/DocumentAssistCard";
 import { EmptyState, ErrorState } from "../../components/ui/States";
 import { LoadingState } from "../../components/ui/Spinner";
 import { useToast } from "../../components/ui/Toast";
@@ -288,6 +289,8 @@ function DocumentEditor({
           hint="Use # for headings, - for bullet points, and a blank line between paragraphs."
           className="font-mono text-[13px]"
         />
+
+        {canManage && <DocumentAssistCard docId={id} dirty={dirty} onUse={(text) => setContent(text)} />}
 
         {canManage && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

@@ -34,3 +34,10 @@ class DocumentPatch(BaseModel):
     content: Optional[str] = Field(default=None, max_length=200000)
     visibility: Optional[Visibility] = None
     note: str = Field(default="", max_length=200)
+
+
+class DocumentAssistIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    instruction: str = Field(default="", max_length=1000)
+

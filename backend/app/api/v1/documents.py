@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.errors import ValidationError
 from app.database import get_db
 from app.dependencies import AuthContext, get_auth_context
-from app.schemas.documents import DocumentIn, DocumentPatch
+from app.schemas.documents import DocumentAssistIn, DocumentIn, DocumentPatch
+from app.services.ai.document_assist import ACTIONS as ASSIST_ACTIONS, run_document_assist
 from app.services.documents import service as svc
 from app.services.documents.exports import FORMATS, export_docx, export_pdf, safe_name
 from app.services.documents.templates import TYPE_LABELS, FIELD_LABELS, type_catalogue
@@ -80,6 +81,16 @@ def delete(doc_id: int, ctx: AuthContext = Depends(get_auth_context), db: Sessio
 def restore(doc_id: int, version_no: int, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
     doc = svc.get_document(db, ctx, doc_id)
     return {"data": {"document": svc.serialize(svc.restore_version(db, ctx, doc, version_no))}}
+
+
+@router.post("/{doc_id}/ai/{action}")
+def ai_assist(doc_id: int, action: str, payload: DocumentAssistIn, ctx: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)) -> dict:
+    """Suggestion from the model. Nothing is saved; the user applies it in the editor and saves."""
+    if action not in ASSIST_ACTIONS:
+        raise ValidationError("Unknown action.", details=[{"field": "action", "message": "Choose a listed action."}])
+    svc.require_manage(ctx)
+    doc = svc.get_document(db, ctx, doc_id)
+    return {"data": run_document_assist(db, ctx, doc, action, payload.instruction)}
 
 
 @router.get("/{doc_id}/export")
