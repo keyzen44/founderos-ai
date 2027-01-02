@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { emailsApi, type EmailCatalogue, type EmailKind, type EmailTone } from "../../api/emails";
-import { describeError } from "../../lib/formErrors";
+import { describeError, fieldErrorsFrom, type FieldErrors } from "../../lib/formErrors";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/Field";
@@ -29,12 +29,12 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
   const [tone, setTone] = useState<EmailTone>("formal");
   const [recipient, setRecipient] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open || catalogue) return;
-    emailsApi.catalogue().then(setCatalogue).catch((err) => setError(describeError(err)));
+    emailsApi.catalogue().then(setCatalogue).catch((err) => setErrors({ form: describeError(err) }));
   }, [open, catalogue]);
 
   const required = catalogue?.kinds.find((k) => k.key === kind)?.required ?? [];
@@ -42,7 +42,7 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setError(null);
+    setErrors({});
     try {
       const draft = await emailsApi.create({ kind, tone, recipient: recipient.trim(), fields });
       onCreated(draft.id);
@@ -50,7 +50,7 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
       setRecipient("");
       onClose();
     } catch (err) {
-      setError(describeError(err));
+      setErrors(fieldErrorsFrom(err, { recipient: "recipient", ...Object.fromEntries(required.map((key) => [key, key])) }));
     } finally {
       setSaving(false);
     }
@@ -74,7 +74,7 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
         <LoadingState label="Loading email types…" />
       ) : (
         <form id="new-draft-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          {error && <Alert tone="danger" title="Could not create the draft">{error}</Alert>}
+          {errors.form && <Alert tone="danger" title="Could not create the draft">{errors.form}</Alert>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Email type" name="kind" value={kind} onChange={(e) => { setKind(e.target.value as EmailKind); setFields({}); }}>
               {catalogue.kinds.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
@@ -83,7 +83,7 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
               {catalogue.tones.map((t) => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
             </Select>
           </div>
-          <Input label="Recipient email" name="recipient" type="email" value={recipient} onChange={(e) => setRecipient(e.target.value)} maxLength={254} hint="Optional now. Required before you record approval." />
+          <Input label="Recipient email" name="recipient" type="email" value={recipient} onChange={(e) => setRecipient(e.target.value)} maxLength={254} hint="Optional now. Required before you record approval." error={errors.recipient} />
           {required.map((key) => (
             <Input
               key={key}
@@ -93,6 +93,7 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
               onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
               maxLength={500}
               required
+              error={errors[key]}
             />
           ))}
         </form>
