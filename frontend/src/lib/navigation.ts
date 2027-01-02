@@ -189,7 +189,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/app/ai",
     icon: "ai",
     stage: 8,
-    implemented: false,
+    implemented: true,
     summary: "Ask questions about your authorised data; actions need your confirmation.",
     capabilities: [
       "Answers grounded in authorised records",

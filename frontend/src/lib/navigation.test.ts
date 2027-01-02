@@ -34,7 +34,7 @@ describe("navigation config", () => {
 
   it("marks the modules built through Stage 9 as implemented", () => {
     const implemented = NAV_ITEMS.filter((i) => i.implemented).map((i) => i.key);
-    expect(implemented.sort()).toEqual(["approvals", "automations", "calendar", "dashboard", "documents", "email", "excel", "meetings", "presentations", "reports", "research", "settings", "stakeholders", "tasks"]);
+    expect(implemented.sort()).toEqual(["ai", "approvals", "automations", "calendar", "dashboard", "documents", "email", "excel", "meetings", "presentations", "reports", "research", "settings", "stakeholders", "tasks"]);
   });
 });
 

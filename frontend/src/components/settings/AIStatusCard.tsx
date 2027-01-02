@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { aiApi, type AIStatus } from "../../api/ai";
 import { AISettingsForm } from "./AISettingsForm";
@@ -11,7 +12,7 @@ import { ErrorState } from "../ui/States";
 import { describeError } from "../../lib/formErrors";
 
 /** Shows whether the local AI model is reachable, and how to set it up. Never shows secrets. */
-export function AIStatusCard() {
+export function AIStatusCard({ showSettings = true }: { showSettings?: boolean }) {
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,10 +69,16 @@ export function AIStatusCard() {
           </div>
         </div>
       )}
-      <div className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700">
-        <p className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-100">Model settings</p>
-        <AISettingsForm onSaved={() => setReloadKey((k) => k + 1)} />
-      </div>
+      {showSettings ? (
+        <div className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700">
+          <p className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-100">Model settings</p>
+          <AISettingsForm onSaved={() => setReloadKey((k) => k + 1)} />
+        </div>
+      ) : (
+        <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
+          To change the model or address, open <Link to="/app/settings" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Settings</Link>.
+        </p>
+      )}
     </Card>
   );
 }

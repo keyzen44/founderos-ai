@@ -14,6 +14,7 @@ import CalendarPage from "./pages/app/CalendarPage";
 import DashboardPage from "./pages/app/DashboardPage";
 import DocumentsPage from "./pages/app/DocumentsPage";
 import ExcelPage from "./pages/app/ExcelPage";
+import AIPage from "./pages/app/AIPage";
 import EmailPage from "./pages/app/EmailPage";
 import MeetingsPage from "./pages/app/MeetingsPage";
 import PresentationsPage from "./pages/app/PresentationsPage";
@@ -35,6 +36,7 @@ const IMPLEMENTED_PAGES: Partial<Record<NavKey, ComponentType>> = {
   tasks: TasksPage,
   stakeholders: StakeholdersPage,
   email: EmailPage,
+  ai: AIPage,
   documents: DocumentsPage,
   excel: ExcelPage,
   research: ResearchPage,
