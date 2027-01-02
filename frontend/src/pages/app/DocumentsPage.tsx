@@ -104,6 +104,7 @@ export default function DocumentsPage() {
                     <span className="text-xs text-slate-500 dark:text-slate-400">
                       {DOCUMENT_TYPE_LABELS[d.doc_type]} · {d.visibility === "team" ? "Team" : "Private"}
                       {d.has_original ? " · Uploaded original" : ""}
+                      {d.released_at ? " · Released" : ""}
                     </span>
                   </button>
                 </li>
@@ -249,7 +250,12 @@ function DocumentEditor({
     <Card
       title={doc.title}
       description={`${DOCUMENT_TYPE_LABELS[doc.doc_type]}${doc.author ? ` · by ${doc.author.full_name}` : ""}`}
-      actions={<Badge tone={doc.visibility === "team" ? "indigo" : "neutral"}>{doc.visibility === "team" ? "Team" : "Private"}</Badge>}
+      actions={
+        <div className="flex flex-wrap justify-end gap-2">
+          {doc.released_at && <Badge tone="success">Released {new Date(doc.released_at).toLocaleDateString()}</Badge>}
+          <Badge tone={doc.visibility === "team" ? "indigo" : "neutral"}>{doc.visibility === "team" ? "Team" : "Private"}</Badge>
+        </div>
+      }
     >
       <div className="flex flex-col gap-4">
         {error && <Alert tone="danger" title="Something went wrong">{error}</Alert>}

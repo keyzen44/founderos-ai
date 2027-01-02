@@ -23,6 +23,7 @@ export interface DocumentSummary {
   original_filename: string;
   original_sha256: string;
   updated_at: string | null;
+  released_at: string | null;
 }
 
 export interface DocumentDetail extends DocumentSummary {
