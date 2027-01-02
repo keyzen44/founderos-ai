@@ -52,6 +52,7 @@ export function TaskDialog({ open, onClose, onChanged, task, canManage, canProgr
   const [assignable, setAssignable] = useState<Assignable[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [subtaskTitle, setSubtaskTitle] = useState("");
   const [comment, setComment] = useState("");
   const [current, setCurrent] = useState<Task | null>(task);
@@ -101,9 +102,11 @@ export function TaskDialog({ open, onClose, onChanged, task, canManage, canProgr
     event.preventDefault();
     setError(null);
     if (canManage && !form.title.trim()) {
-      setError("Give the task a title.");
+      // Shown under the field (aria-invalid) so it is announced with the input, not only in a toast.
+      setTitleError("Give the task a title.");
       return;
     }
+    setTitleError(null);
     setBusy(true);
     try {
       if (isNew) {
@@ -231,7 +234,18 @@ export function TaskDialog({ open, onClose, onChanged, task, canManage, canProgr
             <Alert tone="info">As a team member you can change the status of tasks assigned to you. Other fields are managed by the founder or assistant.</Alert>
           )}
 
-          <Input label="Title" name="title" value={form.title} onChange={set("title")} disabled={readOnlyFields && !isNew} maxLength={200} />
+          <Input
+            label="Title"
+            name="title"
+            value={form.title}
+            onChange={(e) => {
+              set("title")(e);
+              if (titleError) setTitleError(null);
+            }}
+            error={titleError}
+            disabled={readOnlyFields && !isNew}
+            maxLength={200}
+          />
           <Textarea label="Details" name="description" value={form.description} onChange={set("description")} disabled={readOnlyFields && !isNew} rows={3} />
 
           <div className="grid gap-4 sm:grid-cols-2">
