@@ -41,6 +41,12 @@ export function NewDraftDialog({ open, onClose, onCreated }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // Check required fields in the browser first, the same way the server does.
+    const missing = required.filter((key) => !(fields[key] ?? "").trim());
+    if (missing.length > 0) {
+      setErrors(Object.fromEntries(missing.map((key) => [key, `${catalogue?.field_labels[key] ?? key} is required.`])));
+      return;
+    }
     setSaving(true);
     setErrors({});
     try {

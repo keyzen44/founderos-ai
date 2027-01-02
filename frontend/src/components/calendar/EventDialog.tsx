@@ -99,6 +99,7 @@ export function EventDialog({ open, onClose, onChanged, canManage, userTimezone,
   const [form, setForm] = useState<FormState>(() => toForm(item, { start: defaultStart ?? "", tz: userTimezone }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -161,9 +162,10 @@ export function EventDialog({ open, onClose, onChanged, canManage, userTimezone,
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
-      setError("Give the event a title.");
+      setTitleError("Give the event a title.");
       return;
     }
+    setTitleError(null);
     if (!form.starts_at || !form.ends_at) {
       setError("Choose a start and an end time.");
       return;
@@ -261,7 +263,18 @@ export function EventDialog({ open, onClose, onChanged, canManage, userTimezone,
             </Alert>
           )}
 
-          <Input label="Title" name="title" value={form.title} onChange={set("title")} disabled={readOnly} maxLength={200} />
+          <Input
+            label="Title"
+            name="title"
+            value={form.title}
+            onChange={(e) => {
+              set("title")(e);
+              if (titleError) setTitleError(null);
+            }}
+            error={titleError}
+            disabled={readOnly}
+            maxLength={200}
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Starts" name="starts_at" type="datetime-local" value={form.starts_at} onChange={set("starts_at")} disabled={readOnly} />

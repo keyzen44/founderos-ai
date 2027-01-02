@@ -36,6 +36,7 @@ export function StakeholderDialog({ open, onClose, onChanged, stakeholder, proje
   const [assignable, setAssignable] = useState<Assignable[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [comm, setComm] = useState({ channel: "email" as Channel, summary: "", occurred_at: "" });
   const [reqForm, setReqForm] = useState({ title: "", direction: "incoming" as "incoming" | "outgoing", due_at: "", assignee_id: "" });
@@ -73,9 +74,10 @@ export function StakeholderDialog({ open, onClose, onChanged, stakeholder, proje
     event.preventDefault();
     setError(null);
     if (!form.name.trim()) {
-      setError("Give the stakeholder a name.");
+      setNameError("Give the stakeholder a name.");
       return;
     }
+    setNameError(null);
     setBusy(true);
     try {
       const body = {
@@ -198,7 +200,17 @@ export function StakeholderDialog({ open, onClose, onChanged, stakeholder, proje
         <form id="stakeholder-form" onSubmit={save} noValidate className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Name" name="name" value={form.name} onChange={set("name")} maxLength={120} />
+            <Input
+              label="Name"
+              name="name"
+              value={form.name}
+              onChange={(e) => {
+                set("name")(e);
+                if (nameError) setNameError(null);
+              }}
+              error={nameError}
+              maxLength={120}
+            />
             <Input label="Organisation" name="organization" value={form.organization} onChange={set("organization")} maxLength={120} />
             <Input label="Role" name="role_title" value={form.role_title} onChange={set("role_title")} maxLength={120} />
             <Input label="Email" name="email" type="email" value={form.email} onChange={set("email")} maxLength={254} />

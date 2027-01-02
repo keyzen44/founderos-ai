@@ -46,6 +46,7 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
   const [current, setCurrent] = useState<Meeting | null>(meeting);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [assignable, setAssignable] = useState<Assignable[]>([]);
   const [actionTitle, setActionTitle] = useState("");
   const [actionOwner, setActionOwner] = useState("");
@@ -78,9 +79,10 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
     event.preventDefault();
     setError(null);
     if (!title.trim()) {
-      setError("Give the meeting a title.");
+      setTitleError("Give the meeting a title.");
       return;
     }
+    setTitleError(null);
     setBusy(true);
     try {
       const body = {
@@ -236,7 +238,18 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
       >
         <form id="meeting-form" onSubmit={save} noValidate className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
-          <Input label="Title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} disabled={readOnly} maxLength={200} />
+          <Input
+            label="Title"
+            name="title"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (titleError) setTitleError(null);
+            }}
+            error={titleError}
+            disabled={readOnly}
+            maxLength={200}
+          />
           <div className="grid gap-4 sm:grid-cols-3">
             <Select label="Status" name="status" value={status} onChange={(e) => setStatus(e.target.value as MeetingStatus)} disabled={readOnly}>
               {(Object.keys(MEETING_STATUS_LABELS) as MeetingStatus[]).map((s) => <option key={s} value={s}>{MEETING_STATUS_LABELS[s]}</option>)}
