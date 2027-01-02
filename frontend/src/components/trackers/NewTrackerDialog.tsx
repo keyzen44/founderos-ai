@@ -24,6 +24,7 @@ export function NewTrackerDialog({ open, onClose, onCreated }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<UploadPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -49,6 +50,15 @@ export function NewTrackerDialog({ open, onClose, onCreated }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!name.trim()) {
+      setNameError("Give the tracker a name.");
+      return;
+    }
+    if (mode === "upload" && !file) {
+      setError("Choose a CSV or Excel file to import.");
+      return;
+    }
+    if (mode === "upload" && !preview) return; // the preview error, if any, is already shown above
     setSaving(true);
     setError(null);
     try {
@@ -68,12 +78,11 @@ export function NewTrackerDialog({ open, onClose, onCreated }: Props) {
 
   function reset() {
     setName("");
+    setNameError(null);
     setFile(null);
     setPreview(null);
     setMode("template");
   }
-
-  const canSubmit = name.trim() !== "" && (mode === "template" ? !!templateKey : !!file && !!preview);
 
   return (
     <Modal
@@ -85,7 +94,7 @@ export function NewTrackerDialog({ open, onClose, onCreated }: Props) {
       footer={
         <>
           <Button variant="secondary" onClick={() => { reset(); onClose(); }}>Cancel</Button>
-          <Button type="submit" form="new-tracker-form" loading={saving} disabled={!canSubmit}>Create tracker</Button>
+          <Button type="submit" form="new-tracker-form" loading={saving}>Create tracker</Button>
         </>
       }
     >
@@ -106,7 +115,7 @@ export function NewTrackerDialog({ open, onClose, onCreated }: Props) {
           ))}
         </div>
 
-        <Input label="Tracker name" name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
+        <Input label="Tracker name" name="name" value={name} onChange={(e) => { setName(e.target.value); setNameError(null); }} maxLength={120} required error={nameError} />
 
         {mode === "template" ? (
           !templates ? (

@@ -23,6 +23,7 @@ export function NewResearchDialog({ open, onClose, onCreated }: Props) {
   const [sourceCount, setSourceCount] = useState(5);
   const [format, setFormat] = useState<ResearchFormat>("report");
   const [error, setError] = useState<string | null>(null);
+  const [queryError, setQueryError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -32,6 +33,10 @@ export function NewResearchDialog({ open, onClose, onCreated }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!query.trim()) {
+      setQueryError("Enter the research question.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -57,7 +62,7 @@ export function NewResearchDialog({ open, onClose, onCreated }: Props) {
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="new-research-form" loading={saving} disabled={!query.trim() || !catalogue}>Create report</Button>
+          <Button type="submit" form="new-research-form" loading={saving} disabled={!catalogue}>Create report</Button>
         </>
       }
     >
@@ -66,7 +71,7 @@ export function NewResearchDialog({ open, onClose, onCreated }: Props) {
       ) : (
         <form id="new-research-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
           {error && <Alert tone="danger" title="Could not create the report">{error}</Alert>}
-          <Textarea label="Research question" name="query" value={query} onChange={(e) => setQuery(e.target.value)} rows={3} maxLength={500} required />
+          <Textarea label="Research question" name="query" value={query} onChange={(e) => { setQuery(e.target.value); setQueryError(null); }} rows={3} maxLength={500} required error={queryError} />
           <Input label="Title (optional)" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} hint="Leave blank to use the question." />
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Category" name="category" value={category} onChange={(e) => setCategory(e.target.value as ResearchCategory)}>

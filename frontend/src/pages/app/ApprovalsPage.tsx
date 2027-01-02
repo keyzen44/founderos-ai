@@ -247,6 +247,7 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setErrors({});
+    if (!title.trim()) return setErrors({ title: "Give the request a title." });
     const input: Parameters<typeof approvalsApi.submit>[0] = { approval_type: type, title: title.trim(), summary: summary.trim() };
     if (needsMeeting) {
       if (!meetingId) return setErrors({ target: "Choose the meeting this change is for." });
@@ -271,8 +272,6 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
     }
   };
 
-  const targetReady = needsMeeting ? meetingId !== "" && (newTitle.trim() !== "" || newStart !== "" || newLocation.trim() !== "") : needsDocument ? documentId !== "" : true;
-
   return (
     <Modal
       open
@@ -282,7 +281,7 @@ function NewApprovalDialog({ onClose, onCreated }: { onClose: () => void; onCrea
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="new-approval-form" loading={saving} disabled={!title.trim() || !targetReady}>Send request</Button>
+          <Button type="submit" form="new-approval-form" loading={saving}>Send request</Button>
         </>
       }
     >

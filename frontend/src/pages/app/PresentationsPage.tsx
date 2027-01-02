@@ -40,6 +40,7 @@ export default function PresentationsPage() {
   const [selectedSlideId, setSelectedSlideId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [newTitleError, setNewTitleError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<"deck" | number | null>(null);
   const [newKind, setNewKind] = useState<SlideKind>("content");
   const [deckDraft, setDeckDraft] = useState({ title: "", subtitle: "", theme: "ink" as DeckTheme });
@@ -107,7 +108,10 @@ export default function PresentationsPage() {
 
   const createDeck = async (e: FormEvent) => {
     e.preventDefault();
-    if (!deckDraft.title.trim()) return;
+    if (!deckDraft.title.trim()) {
+      setNewTitleError("Give the presentation a title.");
+      return;
+    }
     setBusy(true);
     try {
       const created = await presentationsApi.create({ title: deckDraft.title.trim(), subtitle: deckDraft.subtitle.trim(), theme: deckDraft.theme });
@@ -290,12 +294,12 @@ export default function PresentationsPage() {
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button>
-            <Button type="submit" form="new-deck-form" loading={busy} disabled={!deckDraft.title.trim()}>Create</Button>
+            <Button type="submit" form="new-deck-form" loading={busy}>Create</Button>
           </div>
         }
       >
-        <form id="new-deck-form" className="flex flex-col gap-4" onSubmit={createDeck}>
-          <Input label="Title" name="new_title" value={deckDraft.title} onChange={(e) => setDeckDraft({ ...deckDraft, title: e.target.value })} maxLength={200} required />
+        <form id="new-deck-form" className="flex flex-col gap-4" onSubmit={createDeck} noValidate>
+          <Input label="Title" name="new_title" value={deckDraft.title} onChange={(e) => { setDeckDraft({ ...deckDraft, title: e.target.value }); setNewTitleError(null); }} maxLength={200} required error={newTitleError} />
           <Input label="Subtitle" name="new_subtitle" value={deckDraft.subtitle} onChange={(e) => setDeckDraft({ ...deckDraft, subtitle: e.target.value })} maxLength={200} />
           <Select label="Theme" name="new_theme" value={deckDraft.theme} onChange={(e) => setDeckDraft({ ...deckDraft, theme: e.target.value as DeckTheme })}>
             {(catalogue?.themes ?? [{ key: "ink", label: "Ink" }]).map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}

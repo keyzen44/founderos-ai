@@ -19,10 +19,15 @@ export function NewDocumentDialog({ open, onClose, onCreated }: Props) {
   const [visibility, setVisibility] = useState<DocumentVisibility>("private");
   const [useTemplate, setUseTemplate] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!title.trim()) {
+      setTitleError("Give the document a title.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -46,13 +51,13 @@ export function NewDocumentDialog({ open, onClose, onCreated }: Props) {
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="new-document-form" loading={saving} disabled={!title.trim()}>Create document</Button>
+          <Button type="submit" form="new-document-form" loading={saving}>Create document</Button>
         </>
       }
     >
       <form id="new-document-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {error && <Alert tone="danger" title="Could not create the document">{error}</Alert>}
-        <Input label="Title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required />
+        <Input label="Title" name="title" value={title} onChange={(e) => { setTitle(e.target.value); setTitleError(null); }} maxLength={200} required error={titleError} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select label="Document type" name="doc_type" value={docType} onChange={(e) => setDocType(e.target.value as DocumentType)}>
             {(Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((t) => <option key={t} value={t}>{DOCUMENT_TYPE_LABELS[t]}</option>)}
