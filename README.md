@@ -39,6 +39,20 @@ founderos-ai/
 └── Makefile                 # Common local commands
 ```
 
+## Run it on your computer
+
+You need Python 3.11+ and Node.js 20+ (https://nodejs.org). Download the project (the release zip, or `git clone`), open a terminal in the project folder and run:
+
+```bash
+python3 scripts/run_local.py        # Windows: py -3.11 scripts\run_local.py
+```
+
+The first run takes a few minutes: it creates `.env` with a new random secret key, installs the packages and creates the database. Then it starts both servers and prints the address to open, `http://localhost:5173`. The first account you create becomes the founder account. Press Ctrl+C in the terminal to stop.
+
+Everything stays on your computer: the servers listen on 127.0.0.1 only, and the data is in `backend/data/founderos.db`. Back it up with `make backup` (or `python3 scripts/backup_db.py`). AI features need Ollama running locally (see the AI Assistant page for the setup steps); without it, the rest of the app works.
+
+To prepare without starting: `python3 scripts/run_local.py --setup-only`. To use other ports: `--api-port 8100 --web-port 5273`.
+
 ## Quick start (local)
 
 ### Backend
