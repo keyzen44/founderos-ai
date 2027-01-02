@@ -52,7 +52,7 @@ export function NotificationPreferencesCard() {
               <input
                 id={`pref-${p.kind}`}
                 type="checkbox"
-                className="h-4 w-4 accent-indigo-600"
+                className="h-6 w-6 accent-indigo-600"
                 checked={p.enabled}
                 disabled={saving === p.kind}
                 onChange={(e) => void toggle(p.kind, e.target.checked)}

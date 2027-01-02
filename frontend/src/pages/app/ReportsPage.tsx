@@ -92,7 +92,7 @@ export default function ReportsPage() {
 
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
-            <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
               <Input label="From" name="date_from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} error={rangeError} />
               <Input label="To" name="date_to" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
               <Button variant="ghost" onClick={() => { setDateFrom(""); setDateTo(""); }}>

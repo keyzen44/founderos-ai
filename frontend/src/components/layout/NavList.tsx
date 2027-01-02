@@ -45,7 +45,7 @@ function NavRow({ item, collapsed = false, onNavigate }: { item: NavItem; collap
         <>
           <span className="flex-1 truncate">{item.label}</span>
           {!item.implemented && (
-            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-400">
               Soon
             </span>
           )}

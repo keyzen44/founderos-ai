@@ -59,7 +59,7 @@ export function ThemeSegmented({ onChange }: { onChange?: (value: ThemePreferenc
             <Icon name={o.icon} className={cn("h-5 w-5", selected ? "text-indigo-600 dark:text-indigo-300" : "text-slate-500")} />
             <span>
               <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">{o.label}</span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">{o.description}</span>
+              <span className="block text-xs text-slate-600 dark:text-slate-400">{o.description}</span>
             </span>
           </button>
         );

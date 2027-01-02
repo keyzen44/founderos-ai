@@ -208,7 +208,7 @@ function TaskCard({ title, empty, tasks, overdue = false }: { title: string; emp
           {tasks.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
-                <Link to="/app/tasks" className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-300">{t.title}</Link>
+                <Link to="/app/tasks" className="-my-1 block truncate py-1 text-sm font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-300">{t.title}</Link>
                 <p className="truncate text-xs text-slate-500">{t.assignee?.full_name ?? "Unassigned"} · {formatDue(t.due_local)}</p>
               </div>
               {overdue ? <Badge tone="danger">Overdue</Badge> : <Badge tone={PRIORITY_TONE[t.priority]}>{PRIORITY_LABELS[t.priority]}</Badge>}

@@ -162,7 +162,7 @@ export default function PresentationsPage() {
                     )}
                   >
                     <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">{d.title}</span>
-                    <span className="block text-xs text-slate-500">{d.slide_count} slides · {d.theme_label}</span>
+                    <span className="block text-xs text-slate-600">{d.slide_count} slides · {d.theme_label}</span>
                   </button>
                 </li>
               ))}

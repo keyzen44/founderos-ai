@@ -10,7 +10,7 @@ import {
 import { cn } from "../../lib/cn";
 
 const CONTROL =
-  "w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-navy-900 dark:text-slate-100 dark:placeholder:text-slate-500";
+  "w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-navy-900 dark:text-slate-100 dark:placeholder:text-slate-500";
 
 interface FieldChromeProps {
   id: string;

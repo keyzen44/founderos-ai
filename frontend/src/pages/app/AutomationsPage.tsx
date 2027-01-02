@@ -159,7 +159,7 @@ function WorkflowCard({ automation, canManage, onChanged }: { automation: Automa
           </div>
         )}
         <div>
-          <button type="button" onClick={() => void toggleHistory()} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400" aria-expanded={showHistory}>
+          <button type="button" onClick={() => void toggleHistory()} className="inline-flex min-h-6 items-center py-1 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400" aria-expanded={showHistory}>
             {showHistory ? "Hide run history" : "Show run history"}
           </button>
           {showHistory && history === null && <LoadingState label="Loading history" />}

@@ -20,7 +20,7 @@ export function EmptyState({
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
         <Icon name={icon} className="h-6 w-6" />
       </span>
-      <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+      <h2 className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

@@ -27,7 +27,7 @@ export function ProfileMenu() {
 
   return (
     <Popover
-      label="Account menu"
+      label={`${initials(user.full_name) || "?"} account menu`}
       align="right"
       panelClassName="w-64"
       triggerClassName="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-navy-700 to-indigo-600 text-xs font-semibold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-950"

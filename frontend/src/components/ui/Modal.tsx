@@ -16,6 +16,8 @@ interface ModalProps {
 
 const SIZE = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl" };
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /** Accessible modal dialog: Escape to close, focus moves into the dialog, scroll locked. */
 export function Modal({ open, onClose, title, description, children, footer, size = "md" }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,30 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       panel.focus();
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab" && panel) {
+        // Keep Tab and Shift+Tab cycling inside the dialog.
+        const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+        if (items.length === 0) {
+          event.preventDefault();
+          panel.focus();
+          return;
+        }
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const inside = !!active && panel.contains(active);
+        if (event.shiftKey && (!inside || active === first || active === panel)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (!inside || active === last)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     const overflow = document.body.style.overflow;
