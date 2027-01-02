@@ -15,6 +15,13 @@ const FIELD_LABELS: Record<string, string> = {
   status: "Status",
 };
 
+/** The server returns references such as "task:8" or "event:3". Show them as plain sentences. */
+export function resultMessage(result: string): string {
+  const match = /^(task|event):(\d+)$/.exec(result);
+  if (!match) return result || "Done.";
+  return `${match[1] === "task" ? "Task" : "Event"} #${match[2]} was created.`;
+}
+
 /** Actions the assistant suggested. Nothing runs until the user presses Confirm. */
 export function SuggestedActionsCard({ reloadKey = 0 }: { reloadKey?: number }) {
   const { notify } = useToast();
@@ -42,7 +49,8 @@ export function SuggestedActionsCard({ reloadKey = 0 }: { reloadKey?: number }) 
       const updated = action === "confirm" ? await proposalsApi.confirm(proposal.id) : await proposalsApi.reject(proposal.id);
       setItems((cur) => (cur ?? []).filter((p) => p.id !== proposal.id));
       if (action === "confirm") {
-        notify({ tone: updated.status === "confirmed" ? "success" : "danger", title: updated.status === "confirmed" ? `${proposal.label} done` : "Could not complete", message: updated.result });
+        const done = updated.status === "confirmed";
+        notify({ tone: done ? "success" : "danger", title: done ? "Suggestion confirmed" : "Could not complete", message: done ? resultMessage(updated.result) : updated.result });
       }
     } catch (err) {
       notify({ tone: "danger", title: "Could not update this suggestion", message: describeError(err) });
