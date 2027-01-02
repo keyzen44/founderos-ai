@@ -151,6 +151,31 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
     }
   };
 
+  /** Adds the AI draft's action items as proposed actions. Nothing becomes a task until the founder approves. */
+  const proposeDraftActions = async () => {
+    if (!current || !draft) return;
+    const failed: typeof draft.action_items = [];
+    let added = 0;
+    for (const item of draft.action_items) {
+      // The draft names the owner as text, and an action stores an owner account. Keep the name visible in the title.
+      const parts = [item.owner ? `${item.owner}: ${item.title}` : item.title, item.due ? `(due ${item.due})` : ""].filter(Boolean);
+      try {
+        await meetingsApi.addActionItem(current.id, { title: parts.join(" ").slice(0, 200), priority: "medium" });
+        added += 1;
+      } catch {
+        failed.push(item);
+      }
+    }
+    const fresh = await meetingsApi.get(current.id);
+    await refreshCurrent(fresh);
+    setDraft(failed.length > 0 ? { ...draft, action_items: failed } : null);
+    if (failed.length > 0) {
+      notify({ tone: "danger", title: `Proposed ${added}, ${failed.length} failed`, message: "The rest are still listed in the AI draft. Try them again." });
+    } else {
+      notify({ tone: "success", title: `Proposed ${added} action${added === 1 ? "" : "s"}`, message: "They become tasks only after the founder approves them." });
+    }
+  };
+
   const addAction = async () => {
     if (!current || !actionTitle.trim()) return;
     try {
@@ -305,7 +330,7 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
                   )}
                   {draft.action_items.length > 0 && (
                     <div>
-                      <p className="font-medium text-slate-700 dark:text-slate-200">Possible action items (add them yourself below)</p>
+                      <p className="font-medium text-slate-700 dark:text-slate-200">Possible action items</p>
                       <ul className="list-disc pl-5 text-slate-600 dark:text-slate-300">
                         {draft.action_items.map((a) => (
                           <li key={a.title}>{a.title}{a.owner ? ` · ${a.owner}` : ""}{a.due ? ` · due ${a.due}` : ""}</li>
@@ -313,8 +338,13 @@ export function MeetingDialog({ open, onClose, onChanged, meeting, canManage, ca
                       </ul>
                     </div>
                   )}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" onClick={() => { setSummary(draft.summary); setDraft(null); }} disabled={!draft.summary}>Use as summary</Button>
+                    {draft.action_items.length > 0 && canManage && (
+                      <Button size="sm" variant="secondary" onClick={() => void proposeDraftActions()}>
+                        Propose {draft.action_items.length === 1 ? "this action" : `these ${draft.action_items.length} actions`}
+                      </Button>
+                    )}
                     <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>Discard</Button>
                   </div>
                 </div>
